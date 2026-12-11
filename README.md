@@ -1,8 +1,12 @@
-# Get Ready
+# GetReady!
 
-A morning routine timer for getting to school on time. One task at a time,
-a ring that drains as the minutes run out, a beep when you're overdue, and a
-big green **Fertig** button. All on-screen text is German.
+A morning routine timer for getting kids to school on time. One task at a
+time, a ring that drains as the minutes run out, a beep when you're overdue,
+and a big green **Fertig** button. All on-screen text is German.
+
+Each family sets up its own routine on the device: where they live (for the
+weather), when they have to leave, and what the kid and the parents do in the
+morning. Live at <https://bersling.github.io/getready/>.
 
 ## Run it
 
@@ -12,128 +16,172 @@ phone, add it to the home screen so it opens full-screen.
 Tap the sunrise screen once to start. That tap is what allows sound to play,
 so don't skip it.
 
+## First start: the wizard
+
+A device without settings opens a short wizard (under a minute):
+
+1. **Willkommen**: what the app does.
+2. **Postleitzahl** (Swiss, can be skipped): only for the weather. Rain in
+   the morning puts **Regensachen** on the parents' list. A valid PLZ shows
+   its place (`8134 Adliswil ✓`). Without one there's no weather.
+3. **Wann müsst ihr los?** The leave time (default 07:30).
+4. **Was macht dein Kind am Morgen?** The kid's list, with 5 items preselected
+   (Frühstücken, Anziehen, Zähne putzen, Jacke anziehen, Schuhe anziehen) and
+   more suggestions below. Tick items on or off, drag them by the grip ⠿,
+   tap a name to rename it, change the minutes, set the weekdays (📅), tap
+   the emoji to change it, or add your own item. The top line shows the
+   result live: `Start um 06:56 · los um 07:30 · 34 min`.
+5. **Und die Eltern?** The same editor without minutes; Znüni vorbereiten and
+   Wasserflasche füllen preselected. **Überspringen** means no parents' list.
+
+## Settings
+
+The ⚙️ button in the header: **hold it for 2 seconds** (a short tap only shows
+a hint), so a kid doesn't open it by accident. It has the same parts as the
+wizard (Ort, Losgehzeit, Liste Kind, Liste Eltern), plus **Assistent neu
+starten** (the wizard, prefilled with the current settings) and the credits.
+Changes count once you tap **Fertig**; **Abbrechen** (or Escape) drops them.
+
 ## How the timing works
 
-The morning has a hard window, **07:15 to 07:55**, and every task has a
-**time budget** (minutes). The budgets fill the window exactly.
+Every item has its own length in minutes. The family sets **when they have to
+leave**; the morning **starts** at the leave time minus the minutes of today's
+items. Nothing gets squeezed to fit.
 
-- A task starts the moment the previous one is ticked (at the earliest 07:15).
+- A task starts the moment the previous one is ticked (at the earliest at the
+  start).
 - Its deadline is "late enough that every task still open after it gets its
-  full budget before 07:55". So:
+  full minutes before the leave time". So:
   - **Done early?** The saved time is added to the next task
     (the hint shows e.g. `bis 07:28 · 8 min gespart 🎉`).
   - **Late?** The lost time comes out of the next task, so the morning still
-    ends at 07:55.
-  - Ticking a later task ahead of time frees its budget for the current one.
+    ends at the leave time.
+  - Ticking a later task ahead of time frees its minutes for the current one.
 - **Leaving earlier (or later) today?** Tap the leave time in the header
-  (`🏫 los um 07:55 · Start 07:15`) and change it. Every task keeps its
-  length, so the start moves with it: leaving at 07:45 means starting at
-  07:05. It's bold while changed, counts for today only (tomorrow it's back
-  to 07:55), and clearing the field goes back to normal.
+  (`🏫 los um 07:30 · Start 06:56`) and change it. The start moves with it.
+  It's bold while changed, counts for today only, and clearing the field goes
+  back to the settings' time.
+- An hour after the leave time the morning is over: the screen says
+  "Bis morgen!" and when tomorrow starts, instead of beeping all day.
+- A day with nothing on either list (all items limited to other weekdays)
+  shows "Heute ist nichts auf der Liste".
 
 ## What it does
 
-- A checklist on the side shows every task with its budget. Tap any item to
-  tick it off (or untick it), in any order. The big timer always shows the
-  first task that isn't ticked yet.
+- A checklist on the side shows today's items with their minutes. Tap any
+  item to tick it off (or untick it), in any order. The big timer always shows
+  the first item that isn't ticked yet.
 - **Drag and drop** an item to reorder the routine (mouse or finger). A plain
-  tap still ticks. The order is remembered across days.
-- A second, smaller **Eltern** checklist below it holds untimed to-dos
-  (Znüni, water bottle; library books on Mondays; swim stuff on swim days; rain gear on rainy days).
-  They count: the morning is only finished when both lists are ticked. Once
-  the kid's list is done, the middle shows the parents' next open to-do
+  tap still ticks. The new order is saved into the settings.
+- A second, smaller **Eltern** checklist holds untimed to-dos. They count:
+  the morning is only finished when both lists are ticked. Once the kid's list
+  is done, the middle shows the parents' next open to-do
   ("noch 2 Sachen · für die Eltern") and **Fertig** ticks that.
-- **Weather**: the header shows the current temperature, fetched
-  from [Open-Meteo](https://open-meteo.com) (free, no key), with a sun if it
-  stays dry between 07:30 and 12:30 (`☀️ 9°`). If real rain or snow is
-  forecast in that window (at least 0.5 mm/h AND 60% probability in a
-  15-minute slot), the sun becomes five drops (❄️ for snow), filled by the
-  heaviest slot's strength and the rest greyed out: 1 drop from 0.5 mm/h,
-  2 from 1, 3 from 2.5, 4 from 5, 5 from 10 mm/h (1-2 light, 3 medium, 4-5
-  heavy). It also says when it starts (`💧💧💧 9° · Regen ab 10:00`),
-  and a **Regensachen** item (Schirm, Stiefel, Regenhose, Regenjacke) is added
-  to the parents' list. Location and thresholds live in the `WEATHER`
-  constant at the top of the script; the default is Zürich (the personal
-  link below can set another spot). Without
+- **Weekdays**: any item (kid or parents) can be limited to some weekdays,
+  e.g. Bibliothek only on Mondays. Nothing smarter (no dates, no "every
+  second Friday").
+- **Weather**: with a PLZ set, the header shows the current temperature from
+  [Open-Meteo](https://open-meteo.com) (free, no key), with a sun if it stays
+  dry between 07:30 and 12:30 (`☀️ 9°`). If real rain or snow is forecast in
+  that window (at least 0.5 mm/h AND 60% probability in a 15-minute slot), the
+  sun becomes five drops (❄️ for snow), filled by the heaviest slot's
+  strength: 1 drop from 0.5 mm/h, 2 from 1, 3 from 2.5, 4 from 5, 5 from
+  10 mm/h. It also says when it starts (`💧💧💧 9° · Regen ab 10:00`), and a
+  **Regensachen** item (Schirm, Stiefel, Regenhose, Regenjacke) is added to
+  the parents' list. Thresholds live in the `WEATHER` constant. Without
   internet the chip stays hidden and no rain item is shown.
-- **School buddy**: on the days she walks to school with someone, the header
-  shows `👭 heute mit <Name>` and the finish screen says
-  "Viel Spass in der Schule mit <Name>!". Set via the personal link below.
 - Background colour tells the state at a glance: blue while on track, yellow
   in the last minute, pulsing red when overdue.
 - Beeps every 5 seconds while overdue, plays a chime when the morning starts,
   and a happy jingle when a task is marked done.
 - Progress is saved in the browser for the day, so a reload or an accidental
-  close doesn't lose it. It resets automatically the next day.
-- **Fertig** ticks the task shown in the middle. **Hoppla, rückgängig** unticks
-  the one ticked most recently, on either list. **Neu starten** clears the day.
-- The finish screen says "Hier ist dein Sticker!", shows a sticker emoji and "Viel Spass in der Schule!" below. It hands out
-  a sticker emoji. There are 108 of them, given out in a fixed order, one new
-  one per morning, so none repeats for over three months.
+  close doesn't lose it. It resets the next day (also if the app stays open
+  overnight).
+- **Fertig** ticks the task shown in the middle. **Hoppla, rückgängig**
+  unticks the one ticked most recently, on either list. **Neu starten** clears
+  the day.
+- The finish screen says "Hier ist dein Sticker!" and hands out a sticker
+  emoji. There are 108 of them, given out in a fixed order, one new one per
+  morning, so none repeats for over three months.
 
-## Routine
+## Data model
 
-| Budget | Task                 |
-| ------ | -------------------- |
-| 10 min | Milch trinken        |
-| 7 min  | Zähne putzen         |
-| 4 min  | Haare kämmen         |
-| 9 min  | Anziehen             |
-| 3 min  | Aufs WC gehen        |
-| 2 min  | Jacke anziehen       |
-| 2 min  | Tschüss sagen        |
-| 3 min  | Schuhe anziehen      |
+Everything stays on the device, in `localStorage`:
 
-Parents: Znüni vorbereiten, Wasserflasche füllen, Bibliothek (Mondays),
-Badesachen einpacken
-(swim days), Regensachen (rainy days).
+| Key | What |
+| --- | ---- |
+| `getready:settings` | the family's setup, see below |
+| `getready:YYYY-MM-DD` | the day's progress: `{ kids: {id: tickedAt}, parents: {id: tickedAt}, end? }` (`end` = today's changed leave time) |
+| `getready:YYYY-MM-DD:practice` | the same for practice runs |
+| `getready:YYYY-MM-DD:sticker`, `getready:stickerCount` | today's sticker, and how many were handed out |
 
-Badesachen shows every Friday by default. If swimming is only on some
-Fridays, list the dates in the personal link below.
-
-## Personal settings
-
-This repo and the GitHub Pages site are public, so names, swim dates and the
-location are not in the code. They go in the hash of a link, which the
-browser never sends to a server, and the app remembers them on the device:
-
-```
-https://bersling.github.io/getready/#buddy=Name&buddyDays=1,4,5&swim=2026-08-28,2026-09-11&lat=47.4&lon=8.5
+```js
+// getready:settings
+{
+  v: 1,
+  plz: "8001", place: "Zürich", lat: 47.37, lon: 8.54,  // optional, only for the weather
+  leave: "07:30",                                      // "HH:MM"
+  kids:    [{ id, emoji, name, min, days? }],          // in routine order
+  parents: [{ id, emoji, name, days? }],
+}
 ```
 
-| Key         | Meaning                                                    |
-| ----------- | ---------------------------------------------------------- |
-| `buddy`     | who she walks to school with                               |
-| `buddyDays` | on which weekdays (1 = Monday ... 5 = Friday)              |
-| `swim`      | swim days, `YYYY-MM-DD`, comma separated                   |
-| `lat`,`lon` | where to get the weather for                               |
+- `days`: weekdays the item shows on, 1 = Monday ... 7 = Sunday. Missing =
+  every day.
+- `id`: suggestions have fixed ids (`breakfast`, `milk`, `teeth`, ...; see
+  `KID_CATALOG` and `PARENT_CATALOG` in the script); own items get a random
+  one. Progress is keyed by it.
+- The start time is never stored: it's `leave` minus today's `min`s.
+- Whatever is stored is cleaned up on load (`normalize()`), so a broken value
+  can't break the morning.
 
-Open the link once on the device (or add it to the home screen). Opening a
-link with a new hash replaces all saved settings, so always send the full set.
-For local `index.html` use, an optional git-ignored `personal.js` next to
-`index.html` can also set `window.GETREADY_PERSONAL`. Keep real personal data
-out of this repo; `personal-link.txt` and `personal.js` are git-ignored.
+Devices that used the first version (one family's routine built in, a
+drag order in `getready:order`, a private link in `getready:personal`) keep
+that routine, order and weather spot instead of getting the wizard. The old
+keys are removed after that.
 
-To change it, edit `START`, `END` and the `TASKS` array at the top of the
-script in `index.html`. If the budgets don't add up to the window, they're
-scaled to fit (with a console warning). Keep each task's `id` stable;
-progress and the saved drag order are keyed by it.
+## Postcodes
 
-The parents' list is the `PARENTS` array right below. Add `days: [5]` to an
-item to show it only on certain weekdays (0 = Sunday, 5 = Friday), or
-`dates: ["2026-11-06", ...]` for certain dates only.
+`plz.js` maps every Swiss (and Liechtenstein) postcode to its place and
+coordinates (2 decimals, about 1 km: plenty for a forecast). It's loaded only
+when the place is edited, works offline, and the PLZ never leaves the device;
+only the weather request sends the coordinates. It's generated from
+swisstopo's open "Amtliches Ortschaftenverzeichnis" (© swisstopo), which they
+also publish in WGS84, so no coordinate conversion is needed:
 
-The stickers are the `STICKERS` array; add more to the end.
+```
+node tools/build-plz.mjs    # needs curl and unzip; rewrites plz.js
+```
+
+## Our own version (`personal.js`)
+
+The web version is generic. Our family opens the **local** `index.html`, which
+also loads the git-ignored `personal.js` (only when opened as a file or from
+`localhost`, never on GitHub Pages). It sets `window.GETREADY_PERSONAL`:
+
+```js
+window.GETREADY_PERSONAL = {
+  settings: { v: 1, leave: "07:55", lat: 47.31, lon: 8.53, kids: [...], parents: [...] },
+  buddy: "Name",              // header chip "👭 heute mit Name" and the finish screen
+  buddyDays: [1, 4, 5],       // on these weekdays (1 = Monday)
+  swim: ["2026-08-28", ...],  // Badesachen (id "swim") shows only on these dates
+};
+```
+
+`settings` seeds the settings on a device that has none yet, so the local
+version opens with our routine and no wizard. After that the app's own
+settings win: change them in the app. The buddy and swim dates always come
+from `personal.js`. Keep real personal data out of this repo.
 
 ## Practice run
 
-To try it outside the real morning window, set the clock via the URL:
+To try it outside the real morning, set the clock via the URL:
 
 ```
 index.html?at=07:04            # pretend it is 07:04, real speed
-index.html?at=07:04&speed=20   # same, but 20x faster (whole morning in ~3 min)
+index.html?at=07:04&speed=20   # same, but 20x faster
 index.html?at=07:26:30         # seconds work too
 ```
 
-Practice runs keep their progress separately from the real morning (the drag
-order and sticker counter are shared).
+Practice runs keep their progress separately from the real morning (the
+settings and sticker counter are shared).

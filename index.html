@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GetReady!">
 <meta name="theme-color" content="#E6F4FF">
-<title>Bereit machen</title>
+<title>GetReady!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -232,6 +233,10 @@
     }
     .kids .item:not(.ticked) .box { display: none; }
     .kids h2 { display: none; }
+    /* header: clock and buttons on top, the chips on their own row below */
+    header { flex-wrap: wrap; }
+    .tools { margin-left: auto; }
+    .chips { order: 3; flex-basis: 100%; margin: 2px 0 0; }
     .parents .list { flex-direction: row; flex-wrap: wrap; }
     .parents .item { width: auto; }
   }
@@ -348,7 +353,352 @@
     100% { transform: scale(1) rotate(0); }
   }
 
+  /* header tools: restart, and settings (hold to open) */
+  .tools { display: flex; align-items: center; gap: 2px; }
+  .gear {
+    position: relative;
+    width: 44px; height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-touch-callout: none;
+    touch-action: none;
+  }
+  .gear::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    background: var(--ring-track);
+    transform: scale(0);
+  }
+  .gear.holding::before { transform: scale(1); transition: transform 2s linear; }
+  .gear span { position: relative; }
+  .gear:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 50;
+    max-width: calc(100vw - 32px);
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: #1E2340;
+    color: #fff;
+    font-size: 16px;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(30, 35, 64, .25);
+  }
+  .toast[hidden] { display: none; }
+
+  /* wizard and settings: their own calm colours, whatever the morning's phase */
+  .setup, .sheet {
+    --paper: #E6F4FF;
+    --ink: #1E2340;
+    --ink-soft: rgba(30, 35, 64, .62);
+    --ring: #2B5BD7;
+    --ring-track: rgba(30, 35, 64, .10);
+    color: var(--ink);
+  }
+  .setup {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--paper);
+  }
+  .setup[hidden] { display: none; }
+  .setup input, .sheet input { -webkit-user-select: text; user-select: text; }
+  .setup-inner {
+    max-width: 640px;
+    min-height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--pad);
+  }
+  .setup-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+  .setup-top.bar {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    margin: 0 calc(-1 * var(--pad));
+    padding: max(10px, env(safe-area-inset-top)) var(--pad) 10px;
+    background: var(--paper);
+  }
+  .dots { display: flex; gap: 8px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--ring-track); }
+  .dots i.on { background: var(--ring); }
+  .setup h1 { font-size: clamp(28px, 6vw, 40px); font-weight: 700; line-height: 1.1; margin: 12px 0 8px; }
+  .setup .lead { font-size: clamp(17px, 2.6vw, 20px); line-height: 1.35; color: var(--ink-soft); margin: 0 0 20px; }
+  .setup .lead.small, .sheet .lead.small { font-size: 16px; margin: 0 0 12px; color: var(--ink-soft); }
+  .setup-body { flex: 1; }
+  .hello { font-size: clamp(90px, 28vw, 160px); line-height: 1.2; text-align: center; margin-top: 4vh; }
+  .setup-nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 calc(-1 * var(--pad));
+    padding: 24px var(--pad) max(16px, env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--paper) 70%, rgba(230, 244, 255, 0));
+  }
+  .grow { flex: 1; }
+  .btn {
+    border: 0;
+    border-radius: 999px;
+    background: var(--go);
+    color: var(--go-ink);
+    font: inherit;
+    font-weight: 700;
+    font-size: 20px;
+    padding: 14px 28px;
+    cursor: pointer;
+    transition: transform .12s ease, opacity .2s ease;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn[disabled] { opacity: .35; cursor: default; transform: none; }
+  .btn.soft { background: var(--card); color: var(--ink); font-weight: 600; }
+  .btn.small { font-size: 16px; padding: 10px 18px; }
+  .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .field { display: flex; align-items: center; gap: 12px; }
+  .field input {
+    font: inherit;
+    font-size: 30px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    width: 6.5em;
+    max-width: 100%;
+    padding: 10px 16px;
+    border: 3px solid var(--ring-track);
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--ink);
+  }
+  .field input:focus { outline: none; border-color: var(--ring); }
+  .big-emo { font-size: 44px; line-height: 1; }
+  .status { font-size: 18px; min-height: 1.4em; margin: 10px 0 0; color: var(--ink-soft); }
+  .status.ok { color: #12884A; font-weight: 600; }
+  .status.bad { color: #C0392B; }
+  .sec { margin: 8px 0 36px; }
+  .sec h2, .ed-h {
+    margin: 0 0 8px 4px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .about { font-size: 14px; line-height: 1.5; color: var(--ink-soft); margin: 0 0 32px; }
+  .about a { color: inherit; }
+
+  /* list editor */
+  .ed-sum { font-size: 19px; font-weight: 600; margin: 0 0 12px 4px; font-variant-numeric: tabular-nums; }
+  .ed-empty { color: var(--ink-soft); margin: 0 0 16px 4px; font-size: 17px; }
+  .ed-list { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .ed-list li { position: relative; }
+  .ed-card {
+    display: grid;
+    grid-template-columns: 30px 34px 40px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 4px;
+    padding: 8px 12px 8px 4px;
+    border-radius: 16px;
+    background: var(--card);
+  }
+  .ed-card.dragging { position: relative; z-index: 5; box-shadow: 0 10px 24px rgba(30, 35, 64, .22); }
+  .ed-grip {
+    grid-row: 1 / span 3;
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    color: var(--ink-soft);
+    cursor: grab;
+    touch-action: none;
+  }
+  .ed-check, .sugg .box {
+    width: 32px; height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .ed-check { border: 0; background: var(--go); color: var(--go-ink); cursor: pointer; }
+  .ed-emo {
+    width: 40px; height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: rgba(30, 35, 64, .05);
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .ed-name {
+    min-width: 0;
+    width: 100%;
+    padding: 4px 2px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .ed-name:focus { outline: none; border-bottom-color: var(--ring); }
+  .ed-more { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .ed-week { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px; padding-top: 4px; }
+  .stepper { display: inline-flex; align-items: center; border-radius: 999px; background: rgba(30, 35, 64, .06); }
+  .stepper button {
+    width: 34px; height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  .stepper input {
+    width: 2.2em;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: right;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .stepper .unit { font-size: 15px; color: var(--ink-soft); margin-left: 3px; }
+  .pill {
+    border: 0;
+    border-radius: 999px;
+    padding: 7px 12px;
+    background: rgba(30, 35, 64, .06);
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .pill.on { background: rgba(43, 91, 215, .15); }
+  .day {
+    min-width: 40px; height: 36px;
+    border: 0;
+    border-radius: 10px;
+    background: rgba(30, 35, 64, .06);
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .day.on { background: var(--ring); color: #fff; }
+  .ed-suggest { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+  .sugg {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 6px 6px;
+    border: 2px dashed rgba(30, 35, 64, .18);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .55);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .sugg .box { width: 26px; height: 26px; border: 3px solid var(--ring-track); }
+  .sugg .emo-s { font-size: 22px; line-height: 1; }
+  .sugg .time { font-size: 14px; color: var(--ink-soft); }
+  .ed-own { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 8px; border-radius: 16px; background: var(--card); }
+  .ed-own input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 4px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 17px;
+  }
+  .ed-own input:focus { outline: none; }
+  .ed-own .btn { flex-shrink: 0; }
+  .setup button:focus-visible, .sheet button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  /* emoji picker */
+  .sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: end center;
+    padding: 12px;
+    background: rgba(30, 35, 64, .35);
+  }
+  @media (min-width: 600px) { .sheet { place-items: center; } }
+  .sheet-card {
+    width: min(100%, 520px);
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px 20px max(20px, env(safe-area-inset-bottom));
+    border-radius: 24px;
+    background: var(--paper);
+  }
+  .sheet h3 { margin: 0 0 12px; font-size: 22px; }
+  .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 4px; margin-bottom: 16px; }
+  .emoji-grid button {
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: var(--card);
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .emoji-grid button.on { outline: 3px solid var(--ring); outline-offset: -3px; }
+  .emoji-row { display: flex; align-items: center; gap: 8px; }
+  .emoji-own {
+    width: 3em;
+    padding: 6px;
+    border: 3px solid var(--ring-track);
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 28px;
+    text-align: center;
+  }
+  .sheet-nav { display: flex; justify-content: flex-end; margin-top: 12px; }
+
   @media (prefers-reduced-motion: reduce) {
+    .gear.holding::before { transition: none; }
     body[data-phase="late"] { animation: none; }
     body[data-phase="late"] .ring-center { animation: none; }
     .ring-fill { transition: none; }
@@ -366,7 +716,10 @@
       <div class="chip" id="weather" hidden></div>
       <div class="chip" id="buddy" hidden></div>
     </div>
-    <button class="ghost" id="reset" type="button">Neu starten</button>
+    <div class="tools">
+      <button class="ghost" id="reset" type="button">Neu starten</button>
+      <button class="gear" id="gear" type="button" title="Einstellungen: gedrückt halten" aria-label="Einstellungen (gedrückt halten)"><span aria-hidden="true">⚙️</span></button>
+    </div>
   </header>
 
   <aside class="lists">
@@ -415,84 +768,178 @@
   </div>
 </div>
 
-<script src="personal.js"></script>
+<div class="setup" id="setup" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+// Our own family's routine and private extras live in the git-ignored
+// personal.js. Only the local copy loads it (opened as a file, or from a local
+// dev server); the web version stays generic.
+if (location.protocol === "file:" || (location.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+  document.write('<script src="personal.js"><\/script>');
+}
+</script>
 <script>
 // ---------------------------------------------------------------
-// Edit the routine here. The morning runs from START to END (24h
-// "HH:MM") and the tasks' budgets (`min`, in minutes) fill that window.
-// If they don't add up, they're scaled to fit. Time saved on a task
-// carries over to the next one; time lost comes out of it. `id` must be
-// unique and stay the same (progress and the drag order are keyed by it).
-// The leave time (END) can be changed for one day in the header ("los um").
-// Every task keeps its length, so the start moves by the same amount.
+// GetReady! Everything a family sets up is one settings object, kept on the
+// device (localStorage "getready:settings"):
+//   { v: 1,
+//     plz, place, lat, lon,                         // optional, only for the weather
+//     leave: "07:30",                               // when they have to leave
+//     kids:    [{ id, emoji, name, min, days? }],   // in routine order
+//     parents: [{ id, emoji, name, days? }] }
+// `days` limits an item to some weekdays (1 = Monday ... 7 = Sunday);
+// missing means every day. The morning starts at `leave` minus today's kid
+// minutes: every item keeps its own length. A fresh device gets the wizard;
+// the ⚙️ button (hold it) opens the settings.
 // ---------------------------------------------------------------
-const START = "07:15";
-const END = "07:55";
-const TASKS = [
-  { id: "milk",    min: 10, emoji: "🥛", name: "Milch trinken" },
-  { id: "teeth",   min: 7,  emoji: "🪥", name: "Zähne putzen" },
-  { id: "hair",    min: 4,  emoji: "🪮", name: "Haare kämmen" },
-  { id: "dress",   min: 9,  emoji: "👕", name: "Anziehen" },
-  { id: "toilet",  min: 3,  emoji: "🚽", name: "Aufs WC gehen" },
-  { id: "jacket",  min: 2,  emoji: "🧥", name: "Jacke anziehen" },
-  { id: "goodbye", min: 2,  emoji: "👋", name: "Tschüss sagen" },
-  { id: "shoes",   min: 3,  emoji: "👟", name: "Schuhe anziehen" },
+const SETTINGS_KEY = "getready:settings";
+const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+// Suggestions for the two lists. Progress is keyed by `id`: keep them stable.
+const KID_CATALOG = [
+  { id: "breakfast", emoji: "🥣", name: "Frühstücken", min: 15 },
+  { id: "milk",      emoji: "🥛", name: "Milch trinken", min: 10 },
+  { id: "teeth",     emoji: "🪥", name: "Zähne putzen", min: 5 },
+  { id: "hair",      emoji: "🪮", name: "Haare kämmen", min: 4 },
+  { id: "dress",     emoji: "👕", name: "Anziehen", min: 9 },
+  { id: "toilet",    emoji: "🚽", name: "Aufs WC gehen", min: 3 },
+  { id: "hands",     emoji: "🧼", name: "Hände waschen", min: 2 },
+  { id: "face",      emoji: "💦", name: "Gesicht waschen", min: 2 },
+  { id: "bed",       emoji: "🛏️", name: "Bett machen", min: 3 },
+  { id: "bag",       emoji: "🎒", name: "Schulthek packen", min: 3 },
+  { id: "jacket",    emoji: "🧥", name: "Jacke anziehen", min: 2 },
+  { id: "shoes",     emoji: "👟", name: "Schuhe anziehen", min: 3 },
+  { id: "hat",       emoji: "🧢", name: "Mütze und Handschuhe", min: 2 },
+  { id: "sunscreen", emoji: "🧴", name: "Sonnencreme", min: 2 },
+  { id: "medicine",  emoji: "💊", name: "Medizin nehmen", min: 1 },
+  { id: "pet",       emoji: "🐱", name: "Haustier füttern", min: 3 },
+  { id: "goodbye",   emoji: "👋", name: "Tschüss sagen", min: 2 },
 ];
-// Personal settings are not in this file (it is public). They come from the
-// link's hash, which never reaches a server, and are remembered on the device
-// (or from an optional git-ignored personal.js next to this file):
-//   index.html#buddy=Name&buddyDays=1,4,5&swim=2026-08-28,2026-09-11&lat=47.4&lon=8.5
-// buddy:     who she walks to school with; buddyDays: on which weekdays (1 = Monday)
-// swim:      swim days ("YYYY-MM-DD"); without it, swim stuff shows every Friday
-// lat, lon:  where to get the weather for
-// Opening a link with a new hash replaces the saved settings.
-const PERSONAL = (() => {
-  let raw = decodeURIComponent(location.hash.slice(1));
-  try {
-    if (raw) localStorage.setItem("getready:personal", raw);
-    else raw = localStorage.getItem("getready:personal") || "";
-  } catch (e) {}
-  const h = new URLSearchParams(raw);
-  const list = k => (h.get(k) || "").split(",").map(x => x.trim()).filter(Boolean);
-  const local = window.GETREADY_PERSONAL || {};
-  const buddyDays = list("buddyDays").map(Number);
-  const swim = list("swim");
-  return {
-    buddy: h.get("buddy") || local.buddy || null,
-    buddyDays: buddyDays.length ? buddyDays : (local.buddyDays || []),
-    swim: swim.length ? swim : (local.swim || []),
-    lat: Number(h.get("lat")) || local.lat || null,
-    lon: Number(h.get("lon")) || local.lon || null,
-  };
-})();
-// Parents' to-dos: no timer, just tick them off. Optional `days` limits an
-// item to certain weekdays (0 = Sunday ... 5 = Friday, 6 = Saturday),
-// optional `dates` to certain dates ("YYYY-MM-DD").
-// `id` must be unique and stay the same (progress is keyed by it).
-const PARENTS = [
-  { id: "znueni", emoji: "🍎", name: "Znüni vorbereiten" },
-  { id: "water",  emoji: "💧", name: "Wasserflasche füllen" },
-  { id: "library", emoji: "📚", name: "Bibliothek", days: [1] },
-  { id: "swim",   emoji: "🩱", name: "Badesachen einpacken",
-    ...(PERSONAL.swim.length ? { dates: PERSONAL.swim } : { days: [5] }) },
+const PARENT_CATALOG = [
+  { id: "znueni",   emoji: "🍎", name: "Znüni vorbereiten" },
+  { id: "water",    emoji: "💧", name: "Wasserflasche füllen" },
+  { id: "library",  emoji: "📚", name: "Bibliothek" },
+  { id: "swim",     emoji: "🩱", name: "Badesachen einpacken" },
+  { id: "gym",      emoji: "👟", name: "Turnsachen einpacken" },
+  { id: "lunch",    emoji: "🥪", name: "Zmittag einpacken" },
+  { id: "homework", emoji: "✍️", name: "Hausaufgaben unterschreiben" },
 ];
+const pick = (catalog, ids) => ids.map(id => ({ ...catalog.find(t => t.id === id) }));
+const defaultSettings = () => ({
+  v: 1, leave: "07:30",
+  kids: pick(KID_CATALOG, ["breakfast", "dress", "teeth", "jacket", "shoes"]),
+  parents: pick(PARENT_CATALOG, ["znueni", "water"]),
+});
+// The first version had one routine built in. A device that used it keeps
+// that routine (and its drag order and weather spot) instead of the wizard.
+const LEGACY = {
+  v: 1, leave: "07:55", plz: "8001", place: "Zürich", lat: 47.37, lon: 8.54,
+  kids: [["milk", 10], ["teeth", 7], ["hair", 4], ["dress", 9], ["toilet", 3], ["jacket", 2], ["goodbye", 2], ["shoes", 3]]
+    .map(([id, min]) => ({ ...KID_CATALOG.find(t => t.id === id), min })),
+  parents: pick(PARENT_CATALOG, ["znueni", "water"]).concat(
+    { ...PARENT_CATALOG.find(t => t.id === "library"), days: [1] },
+    { ...PARENT_CATALOG.find(t => t.id === "swim"), days: [5] }),
+};
+// For own items: a few to pick from (any emoji from the keyboard works too).
+const EMOJIS = [
+  "🥣", "🥛", "🍞", "🍎", "🍌", "🥪", "🧃", "💧", "🪥", "🪮", "🧼", "🛁",
+  "🚽", "👕", "👖", "🧦", "👗", "🧥", "👟", "🧢", "🧤", "🧣", "☂️", "🕶️",
+  "🎒", "📚", "✏️", "🎵", "🎹", "⚽️", "🚲", "🛴", "🚌", "🧴", "💊", "🐱",
+  "🐶", "🐠", "🪴", "🧸", "📖", "🛏️", "⏰", "👋", "🤗", "⭐", "❤️", "🌈",
+];
+// Private extras from personal.js (local copy only): our routine as the first
+// settings, the school buddy, and swim dates.
+const PERSONAL = window.GETREADY_PERSONAL || {};
 // Who walks to school with her, by weekday (1 = Monday ... 5 = Friday).
 const BUDDY = PERSONAL.buddy
-  ? { name: PERSONAL.buddy, emoji: "👭", days: PERSONAL.buddyDays.length ? PERSONAL.buddyDays : [1, 2, 3, 4, 5] }
+  ? { name: PERSONAL.buddy, emoji: "👭", days: PERSONAL.buddyDays?.length ? PERSONAL.buddyDays : [1, 2, 3, 4, 5] }
   : null;
+// Swim dates ("YYYY-MM-DD"): Badesachen (id "swim") only shows on these.
+const SWIM_DATES = Array.isArray(PERSONAL.swim) && PERSONAL.swim.length ? PERSONAL.swim : null;
 // Added to the parents' list on days with rain (or snow) in the morning window.
 const RAIN_GEAR = { id: "rain", emoji: "🌧️", name: "Regensachen", note: "Schirm · Stiefel · Regenhose · Regenjacke" };
-// Weather comes from Open-Meteo (free, no key). `from`..`to` ("HH:MM") is the
-// window that counts; a 15-minute slot counts as rain only if BOTH the rate
-// (`rainMm`, mm/h) and probability (`rainProb`, %) reach their thresholds.
-// Strength is shown as 1-5 drops by the heaviest such slot: 1 drop at
-// `rainMm`, one more at each of `drops` (mm/h), so 1-2 light, 3 medium,
-// 4-5 heavy. Dry: just a sun.
-// The default spot is Zürich; the personal link can set its own.
-const WEATHER = { lat: PERSONAL.lat ?? 47.37, lon: PERSONAL.lon ?? 8.54, from: "07:30", to: "12:30", rainProb: 60, rainMm: 0.5,
-  drops: [1, 2.5, 5, 10] };
-const LOW_SECONDS = 60;        // last minute turns yellow
-const BEEP_EVERY_MS = 5000;    // how often to beep while overdue
+// Weather comes from Open-Meteo (free, no key), for the settings' lat/lon.
+// `from`..`to` ("HH:MM") is the window that counts; a 15-minute slot counts as
+// rain only if BOTH the rate (`rainMm`, mm/h) and probability (`rainProb`, %)
+// reach their thresholds. Strength is shown as 1-5 drops by the heaviest such
+// slot: 1 drop at `rainMm`, one more at each of `drops` (mm/h), so 1-2 light,
+// 3 medium, 4-5 heavy. Dry: just a sun. No place set: no weather.
+const WEATHER = { from: "07:30", to: "12:30", rainProb: 60, rainMm: 0.5, drops: [1, 2.5, 5, 10] };
+const LOW_SECONDS = 60;               // last minute turns yellow
+const BEEP_EVERY_MS = 5000;           // how often to beep while overdue
+const MORNING_OVER_MS = 60 * 60000;   // an hour after the leave time, the morning is over
+const HOLD_MS = 2000;                 // hold ⚙️ this long to open the settings
+
+// ---- settings ----
+// Cleans up whatever was stored (or seeded), so the rest can trust it.
+function normalize(s) {
+  if (!s || typeof s !== "object") return null;
+  const num = v => typeof v === "number" && isFinite(v);
+  const days = v => {
+    const d = Array.isArray(v) ? [...new Set(v.map(Number).filter(n => n >= 1 && n <= 7))].sort((a, b) => a - b) : [];
+    return d.length && d.length < 7 ? d : null;
+  };
+  const list = (v, timed) => {
+    const seen = new Set();
+    return (Array.isArray(v) ? v : []).flatMap(t => {
+      if (!t || !t.id || !t.name || seen.has(String(t.id))) return [];
+      seen.add(String(t.id));
+      const item = { id: String(t.id), emoji: String(t.emoji || "⭐"), name: String(t.name) };
+      if (timed) item.min = Math.min(90, Math.max(1, Math.round(Number(t.min)) || 5));
+      if (days(t.days)) item.days = days(t.days);
+      return [item];
+    });
+  };
+  const out = {
+    v: 1,
+    leave: /^\d\d:\d\d$/.test(s.leave) ? s.leave : "07:30",
+    kids: list(s.kids, true),
+    parents: list(s.parents, false),
+  };
+  if (num(s.lat) && num(s.lon)) {
+    Object.assign(out, { lat: s.lat, lon: s.lon });
+    if (/^\d{4}$/.test(s.plz)) Object.assign(out, { plz: s.plz, place: String(s.place || "") });
+  }
+  return out;
+}
+const copy = o => JSON.parse(JSON.stringify(o));
+function storeSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(S)); } catch (e) {}
+}
+function loadSettings() {
+  try {
+    const s = normalize(JSON.parse(localStorage.getItem(SETTINGS_KEY)));
+    if (s && s.kids.length) return s;
+  } catch (e) {}
+  return null;
+}
+// No settings yet: our own routine from personal.js, or the first version's
+// routine on a device that used it. Otherwise null, and the wizard runs.
+function seedSettings() {
+  let order = null, hash = null;
+  try {
+    order = JSON.parse(localStorage.getItem("getready:order"));
+    hash = localStorage.getItem("getready:personal");
+  } catch (e) {}
+  let s = normalize(PERSONAL.settings);
+  if (!s && (Array.isArray(order) || hash != null)) {
+    s = normalize(LEGACY);
+    const p = new URLSearchParams(hash || "");
+    const lat = Number(p.get("lat")), lon = Number(p.get("lon"));
+    if (lat && lon) { delete s.plz; delete s.place; Object.assign(s, { lat, lon }); }
+  }
+  if (!s || !s.kids.length) return null;
+  if (Array.isArray(order)) {   // the old drag order
+    const rank = id => order.includes(id) ? order.indexOf(id) : order.length;
+    s.kids.sort((a, b) => rank(a.id) - rank(b.id));
+  }
+  try { localStorage.removeItem("getready:order"); localStorage.removeItem("getready:personal"); } catch (e) {}
+  return s;
+}
+let S = loadSettings();
+if (!S) { S = seedSettings(); if (S) storeSettings(); }
+const firstRun = !S;
+if (!S) S = normalize(defaultSettings());
 
 // ---- clock (supports ?at=07:14&speed=20 for practice runs) ----
 const params = new URLSearchParams(location.search);
@@ -518,6 +965,11 @@ function fmtDur(ms) {
   const s = Math.max(0, Math.round(ms / 1000));
   return `${Math.floor(s / 60)}:${pad(s % 60)}`;
 }
+const toMin = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+const fmtMinOfDay = m => { m = ((m % 1440) + 1440) % 1440; return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; };
+const fmtMin = ms => `${Math.round(ms / 60000)} min`;
+const weekday = () => new Date(now()).getDay() || 7;   // 1 = Monday ... 7 = Sunday
+const onDay = (t, wd) => !t.days || t.days.includes(wd);
 
 // ---- persistence (per day, reset automatically tomorrow) ----
 const today = () => {
@@ -525,53 +977,37 @@ const today = () => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 const dayKey = () => `getready:${today()}${PRACTICE ? ":practice" : ""}`;
-let doneAt = {};        // kids: task id -> timestamp it was ticked
-let parentsDone = {};   // parents: item id -> timestamp it was ticked
-let endToday = END;     // today's leave time; END unless changed in the header
-try {
-  const saved = JSON.parse(localStorage.getItem(dayKey()) || "{}");
-  // older formats kept both lists as index-based arrays; those are just dropped
-  if (saved.kids && !Array.isArray(saved.kids)) doneAt = saved.kids;
-  if (saved.parents && !Array.isArray(saved.parents)) parentsDone = saved.parents;
-  if (/^\d\d:\d\d$/.test(saved.end || "")) endToday = saved.end;
-} catch (e) {}
+let doneAt = {};          // kids: item id -> timestamp it was ticked
+let parentsDone = {};     // parents: item id -> timestamp it was ticked
+let leaveOverride = null; // today's leave time, if changed in the header
+let loadedDay = "";
+function loadDay() {
+  loadedDay = today();
+  doneAt = {}; parentsDone = {}; leaveOverride = null;
+  try {
+    const saved = JSON.parse(localStorage.getItem(dayKey()) || "{}");
+    // older formats kept both lists as index-based arrays; those are just dropped
+    if (saved.kids && !Array.isArray(saved.kids)) doneAt = saved.kids;
+    if (saved.parents && !Array.isArray(saved.parents)) parentsDone = saved.parents;
+    if (/^\d\d:\d\d$/.test(saved.end || "")) leaveOverride = saved.end;
+  } catch (e) {}
+}
 const save = () => {
   const state = { kids: doneAt, parents: parentsDone };
-  if (endToday !== END) state.end = endToday;
+  if (leaveOverride) state.end = leaveOverride;
   try { localStorage.setItem(dayKey(), JSON.stringify(state)); } catch (e) {}
 };
 
-// ---- order (drag and drop, remembered across days) ----
-const ORDER_KEY = "getready:order";
-let order = TASKS.slice();
-try {
-  let ids = JSON.parse(localStorage.getItem(ORDER_KEY) || "[]");
-  // migrate old combined "shoes" (Schuhe und Jacke) -> jacket in place, shoes last
-  const migrated = ids.includes("shoes") && !ids.includes("jacket");
-  if (migrated) ids = ids.map(id => id === "shoes" ? "jacket" : id);
-  const byId = new Map(TASKS.map(t => [t.id, t]));
-  const known = ids.filter(id => byId.has(id)).map(id => byId.get(id));
-  order = known.concat(TASKS.filter(t => !known.includes(t)));   // new tasks go last
-  if (migrated) localStorage.setItem(ORDER_KEY, JSON.stringify(order.map(t => t.id)));
-} catch (e) {}
-const saveOrder = () => {
-  try { localStorage.setItem(ORDER_KEY, JSON.stringify(order.map(t => t.id))); } catch (e) {}
-};
-
+// ---- today's morning ----
+// Today's kid items, in routine order (dragging them writes back into S.kids).
+let order = [];
 const isDone = t => Boolean(doneAt[t.id]);
 const firstOpen = () => order.findIndex(t => !isDone(t));
-
-// ---- budgets: always fill START..END exactly ----
-const WINDOW_MS = todayAt(END) - todayAt(START);
-const TOTAL_MIN = TASKS.reduce((s, t) => s + t.min, 0);
-if (TOTAL_MIN * 60000 !== WINDOW_MS) {
-  console.warn(`Budgets add up to ${TOTAL_MIN} min but ${START}-${END} is ${WINDOW_MS / 60000} min; scaling to fit.`);
-}
-const budget = t => t.min / TOTAL_MIN * WINDOW_MS;
-// Today's window: same length, but ending at today's leave time.
-const endAt = () => todayAt(endToday);
-const startAt = () => endAt() - WINDOW_MS;
-const fmtMin = ms => `${Math.round(ms / 60000)} min`;
+const budget = t => t.min * 60000;
+// Leave at today's leave time; start early enough for every item's minutes.
+const leaveToday = () => leaveOverride && leaveOverride !== S.leave ? leaveOverride : S.leave;
+const endAt = () => todayAt(leaveToday());
+const startAt = () => endAt() - order.reduce((s, t) => s + budget(t), 0);
 
 // ---- sound ----
 let audio = null;
@@ -607,9 +1043,28 @@ const el = {
   clock: $("clock"), weather: $("weather"), kidList: $("kidList"), parentList: $("parentList"), ringFill: $("ringFill"), emoji: $("emoji"),
   task: $("task"), timer: $("timer"), hint: $("hint"), done: $("done"), undo: $("undo"),
   buddy: $("buddy"), bye: $("bye"), reset: $("reset"), start: $("start"), finish: $("finish"), sticker: $("sticker"),
-  startAt: $("startAt"), leaveAt: $("leaveAt"), shiftChip: $("shiftChip"),
+  startAt: $("startAt"), leaveAt: $("leaveAt"), shiftChip: $("shiftChip"), gear: $("gear"), setup: $("setup"), toast: $("toast"),
 };
 const CIRC = 2 * Math.PI * 120;
+// Small element builder: h("button", { class: "x", onclick: fn }, "text", child)
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "value") e.value = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  e.append(...kids.flat(Infinity).filter(x => x != null && x !== false));
+  return e;
+}
+let toastTimer = 0;
+function toast(msg) {
+  el.toast.textContent = msg;
+  el.toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2500);
+}
 
 function buildList(listEl, items, onToggle) {
   listEl.replaceChildren();
@@ -638,14 +1093,27 @@ function buildKids() {
     if (dragJustEnded) return;
     isDone(order[i]) ? unmark(order[i]) : markDone(order[i]);
   });
-  kidItems.forEach(b => enableDrag(b));
+  kidItems.forEach(b => sortable({ list: el.kidList, li: b.parentElement, grip: b, mover: b, onDrop: dropKids }));
+}
+// A new order for today's items: they take the slots today's items had in the
+// full list (items for other weekdays stay where they are).
+function dropKids(ids) {
+  const byId = new Map(order.map(t => [t.id, t]));
+  order = ids.map(id => byId.get(id));
+  const shown = new Set(ids);
+  let k = 0;
+  S.kids = S.kids.map(t => shown.has(t.id) ? order[k++] : t);
+  storeSettings();
+  buildKids();
+  prevKey = "";
+  tick();
 }
 let parentItems = [], parentsToday = [];
 let rainy = false;
 function buildParents() {
-  const day = new Date(now()).getDay(), date = today();
-  parentsToday = PARENTS
-    .filter(p => (!p.days || p.days.includes(day)) && (!p.dates || p.dates.includes(date)))
+  const wd = weekday(), date = today();
+  parentsToday = S.parents
+    .filter(p => onDay(p, wd) && (p.id !== "swim" || !SWIM_DATES || SWIM_DATES.includes(date)))
     .concat(rainy ? [RAIN_GEAR] : []);
   parentItems = buildList(el.parentList, parentsToday, i => {
     const p = parentsToday[i];
@@ -654,14 +1122,25 @@ function buildParents() {
 }
 // On the buddy's days: header chip + finish screen.
 function renderBuddy() {
-  const withBuddy = Boolean(BUDDY && BUDDY.days.includes(new Date(now()).getDay()));
+  const withBuddy = Boolean(BUDDY && BUDDY.days.includes(weekday()));
   el.buddy.textContent = withBuddy ? `${BUDDY.emoji} heute mit ${BUDDY.name}` : "";
   el.buddy.hidden = !withBuddy;
   el.bye.textContent = withBuddy ? `Viel Spass in der Schule mit ${BUDDY.name}!` : "Viel Spass in der Schule!";
 }
+// Everything that depends on the settings or the date.
+function rebuild() {
+  if (today() !== loadedDay) loadDay();
+  order = S.kids.filter(t => onDay(t, weekday()));
+  buildKids();
+  buildParents();
+  renderBuddy();
+  renderLeave();
+  prevKey = "";
+}
 const openParents = () => parentsToday.filter(p => !parentsDone[p.id]);
+const nothingToday = () => !order.length && !parentsToday.length;
 // The morning is only over when both lists are ticked.
-const allDone = () => firstOpen() === -1 && openParents().length === 0;
+const allDone = () => !nothingToday() && firstOpen() === -1 && openParents().length === 0;
 function renderLists() {
   const cur = firstOpen();
   kidItems.forEach((b, i) => {
@@ -683,8 +1162,8 @@ let lastBeep = 0;
 
 // The current task starts when the previous tick happened (at the earliest
 // today's start) and must end in time for every open task after it to get its
-// full budget before today's end. So time saved earlier flows into it, and time lost
-// earlier comes out of it.
+// full budget before the leave time. So time saved earlier flows into it, and
+// time lost earlier comes out of it.
 function taskWindow(i) {
   const ticks = order.filter(isDone).map(t => doneAt[t.id]);
   const start = Math.max(startAt(), ...ticks);
@@ -693,14 +1172,41 @@ function taskWindow(i) {
   return { start, end, bonus: end - start - budget(order[i]) };
 }
 
+// A quiet screen: nothing to do today, or the morning is over.
+function calm(emoji, task, hint) {
+  body.dataset.phase = "early";
+  el.emoji.textContent = emoji;
+  el.task.textContent = task;
+  el.timer.textContent = "";
+  el.hint.textContent = hint;
+  el.ringFill.style.strokeDashoffset = 0;
+  el.done.style.visibility = "hidden";
+  el.undo.style.visibility = "hidden";
+  prevKey = "calm";
+}
+function tomorrowText() {
+  const wd = weekday() % 7 + 1;
+  const items = S.kids.filter(t => onDay(t, wd));
+  if (!items.length) return "Morgen ist nichts auf der Liste.";
+  return `Morgen geht's um ${fmtMinOfDay(toMin(S.leave) - items.reduce((s, t) => s + t.min, 0))} los`;
+}
+
 function tick() {
+  if (today() !== loadedDay) {   // a new day while the app stayed open
+    rebuild();
+    el.finish.hidden = true; finishDismissed = false;
+  }
   const t = now();
   el.clock.textContent = fmtClock(t);
+  const audible = started && el.setup.hidden;
 
   renderLists();
+  el.done.style.visibility = "visible";
+  if (nothingToday()) return calm("🌴", "Heute ist nichts auf der Liste", "Schönen Tag!");
+  if (allDone()) return showFinish();
+  if (t >= endAt() + MORNING_OVER_MS) return calm("🌙", "Bis morgen!", tomorrowText());
   const idx = firstOpen();
   if (idx === -1) {
-    if (allDone()) return showFinish();
     // kid is done, parents still have to-dos: Fertig ticks those now
     const open = openParents();
     body.dataset.phase = "finished";
@@ -742,14 +1248,14 @@ function tick() {
   el.ringFill.style.strokeDashoffset = CIRC * (1 - Math.min(1, Math.max(0, frac)));
   el.undo.style.visibility = Object.values(doneAt).some(Boolean) || Object.values(parentsDone).some(Boolean) ? "visible" : "hidden";
 
-  // sounds on transitions
+  // sounds on transitions (not while the settings are open)
   const key = `${cur.id}:${phase === "low" ? "active" : phase}`;
-  if (started && key !== prevKey) {
+  if (audible && key !== prevKey) {
     if (prevKey.startsWith(`${cur.id}:early`) && (phase === "active" || phase === "low")) sounds.start();
     if (phase === "late") { sounds.late(); lastBeep = Date.now(); }
   }
   prevKey = key;
-  if (started && phase === "late" && Date.now() - lastBeep >= BEEP_EVERY_MS) {
+  if (audible && phase === "late" && Date.now() - lastBeep >= BEEP_EVERY_MS) {
     sounds.late(); lastBeep = Date.now();
   }
 }
@@ -812,6 +1318,7 @@ function unmarkParent(p) {
 // The big button: the kid's current task, or once that list is done, the
 // parents' next open to-do.
 function pressDone() {
+  if (el.done.style.visibility === "hidden") return;
   if (firstOpen() === -1) markParent(openParents()[0]); else markDone();
 }
 function unmark(t) {
@@ -836,159 +1343,566 @@ function reset() {
 }
 
 // ---- today's leave time (header "los um") ----
-// Every task keeps its length, so the start moves with it. Only for today:
-// it's saved with the day's progress, so tomorrow is back to END.
+// Every item keeps its length, so the start moves with it. Only for today:
+// it's saved with the day's progress, so tomorrow is back to the settings.
 function renderLeave() {
-  el.leaveAt.value = endToday;
+  el.leaveAt.value = leaveToday();
   el.startAt.textContent = fmtClock(startAt());
-  el.shiftChip.classList.toggle("changed", endToday !== END);
+  el.shiftChip.classList.toggle("changed", leaveToday() !== S.leave);
 }
 function setLeave(v) {
-  endToday = (v || END).slice(0, 5);                // cleared: back to normal
+  v = (v || "").slice(0, 5);
+  leaveOverride = /^\d\d:\d\d$/.test(v) && v !== S.leave ? v : null;   // cleared: back to normal
   save();
   renderLeave();
   prevKey = "";
   tick();
 }
 
-// ---- drag and drop to reorder the kids' list (mouse and touch) ----
-// A tap still ticks; moving more than a few pixels picks the item up.
+// ---- drag and drop to reorder (mouse and touch) ----
+// Press `grip` and move more than a few pixels to pick up `li`; `mover` follows
+// the pointer and `onDrop` gets the list's new order of ids. A tap stays a tap.
 const DRAG_PX = 8;
 let dragJustEnded = false;
-function enableDrag(btn) {
-  const li = btn.parentElement;
-  let down = null, dragging = false;
-  btn.addEventListener("pointerdown", e => {
-    if (e.button !== 0) return;
-    const r = li.getBoundingClientRect();
-    down = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top };
-    btn.setPointerCapture(e.pointerId);
-  });
-  btn.addEventListener("pointermove", e => {
-    if (!down) return;
-    if (!dragging) {
-      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < DRAG_PX) return;
-      dragging = true;
-      btn.classList.add("dragging");
-    }
+function sortable({ list, li, grip, mover, onDrop, vertical = false, scroller = null }) {
+  let down = null, dragging = false, last = null, raf = 0;
+  const place = e => {
     // move our <li> in front of / behind whichever sibling the pointer is over
-    const over = [...el.kidList.children].find(o => {
+    const over = [...list.children].find(o => {
       if (o === li) return false;
       const r = o.getBoundingClientRect();
       return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
     });
     if (over) {
-      const sibs = [...el.kidList.children];
-      el.kidList.insertBefore(li, sibs.indexOf(li) < sibs.indexOf(over) ? over.nextSibling : over);
+      const sibs = [...list.children];
+      list.insertBefore(li, sibs.indexOf(li) < sibs.indexOf(over) ? over.nextSibling : over);
     }
-    // the button follows the pointer, relative to its <li>'s new spot
+    // the mover follows the pointer, relative to its <li>'s new spot
     const r = li.getBoundingClientRect();
-    btn.style.transform = `translate(${e.clientX - down.dx - r.left}px, ${e.clientY - down.dy - r.top}px)`;
-  });
-  const end = () => {
-    if (!down) return;
+    const x = vertical ? 0 : e.clientX - down.dx - r.left;
+    mover.style.transform = `translate(${x}px, ${e.clientY - down.dy - r.top}px)`;
+  };
+  // keep scrolling while the pointer rests near the top or bottom edge
+  const edge = () => {
+    if (!dragging) return;
+    const y = last.clientY, zone = 70;
+    const v = y < zone ? -(zone - y) / 4 : y > innerHeight - zone ? (y - innerHeight + zone) / 4 : 0;
+    if (v) { scroller.scrollTop += v; place(last); }
+    raf = requestAnimationFrame(edge);
+  };
+  // Follow the pointer on window: moving the <li> in the DOM can drop the
+  // grip's pointer capture, and the drop must still arrive.
+  const move = e => {
+    if (!down || e.pointerId !== down.id) return;
+    last = e;
+    if (!dragging) {
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < DRAG_PX) return;
+      dragging = true;
+      mover.classList.add("dragging");
+      if (scroller) raf = requestAnimationFrame(edge);
+    }
+    place(e);
+  };
+  const end = e => {
+    if (!down || e.pointerId !== down.id) return;
     down = null;
+    removeEventListener("pointermove", move);
+    removeEventListener("pointerup", end);
+    removeEventListener("pointercancel", end);
     if (!dragging) return;
     dragging = false;
+    cancelAnimationFrame(raf);
     // swallow the click that follows the drop
     dragJustEnded = true;
     setTimeout(() => { dragJustEnded = false; }, 0);
-    const byId = new Map(order.map(t => [t.id, t]));
-    order = [...el.kidList.children].map(o => byId.get(o.dataset.id));
-    saveOrder();
-    buildKids();
-    prevKey = "";
-    tick();
+    onDrop([...list.children].map(o => o.dataset.id));
   };
-  btn.addEventListener("pointerup", end);
-  btn.addEventListener("pointercancel", end);
+  grip.addEventListener("pointerdown", e => {
+    if (e.button !== 0 || down) return;
+    const r = li.getBoundingClientRect();
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", end);
+    addEventListener("pointercancel", end);
+  });
 }
 
 // ---- weather ----
 // WMO weather codes: 71-77 snow, 85-86 snow showers.
 const isSnow = c => (c >= 71 && c <= 77) || c === 85 || c === 86;
 const STRENGTH = ["", "Leichter", "Leichter", "Mittlerer", "Starker", "Starker"];
-const toMin = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
-const fmtMinOfDay = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+let weatherReq = 0;
 async function loadWeather() {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${WEATHER.lat}&longitude=${WEATHER.lon}`
-    + `&current=temperature_2m&minutely_15=precipitation_probability,precipitation,weather_code`
-    + `&timezone=auto&forecast_days=1`;
-  try {
-    const w = await (await fetch(url)).json();
-    const m = w.minutely_15;
-    const fromMin = toMin(WEATHER.from), toEndMin = toMin(WEATHER.to);
-    // Open-Meteo's 15-minute precipitation is the sum of the preceding 15 min,
-    // so timestamp HH:MM covers [HH:MM - 15 min, HH:MM].
-    const slots = m.time
-      .map((t, i) => ({
-        start: toMin(t.slice(11, 16)) - 15,
-        prob: m.precipitation_probability[i],
-        mm: m.precipitation[i],
-        code: m.weather_code[i],
-      }))
-      .filter(x => x.start >= fromMin && x.start < toEndMin);
-    const wet = slots.filter(x => x.mm * 4 >= WEATHER.rainMm && (x.prob == null || x.prob >= WEATHER.rainProb));
-    rainy = wet.length > 0;
-    const temp = `${Math.round(w.current.temperature_2m)}°`;
-    if (rainy) {
-      const snow = wet.every(x => isSnow(x.code));
-      const kind = snow ? "Schnee" : "Regen";
-      const heaviest = Math.max(...wet.map(x => x.mm * 4));
-      const n = 1 + WEATHER.drops.filter(x => heaviest >= x).length;
-      const drops = document.createElement("span");
-      drops.className = "drops";
-      for (let i = 0; i < 5; i++) {
-        const d = document.createElement("span");
-        d.textContent = snow ? "❄️" : "💧";
-        if (i >= n) d.className = "off";
-        drops.append(d);
-      }
-      const d = new Date(now());
-      const soon = wet[0].start <= d.getHours() * 60 + d.getMinutes();
-      const when = soon ? "" : ` ab ${fmtMinOfDay(wet[0].start)}`;
-      el.weather.replaceChildren(drops, `${temp} · ${kind}${when}`);
-      el.weather.title = `${STRENGTH[n]} ${kind}${when} (bis ${heaviest.toFixed(1)} mm/h)`;
-    } else {
-      el.weather.replaceChildren(`☀️ ${temp}`);
-      el.weather.title = `Trocken bis ${WEATHER.to}`;
-    }
-    el.weather.hidden = false;
-  } catch (e) {
-    rainy = false;
+  const req = ++weatherReq;
+  rainy = false;
+  if (S.lat == null || S.lon == null) {
     el.weather.hidden = true;
+  } else {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${S.lat}&longitude=${S.lon}`
+      + `&current=temperature_2m&minutely_15=precipitation_probability,precipitation,weather_code`
+      + `&timezone=auto&forecast_days=1`;
+    try {
+      const w = await (await fetch(url)).json();
+      if (req !== weatherReq) return;   // the place changed meanwhile
+      const m = w.minutely_15;
+      const fromMin = toMin(WEATHER.from), toEndMin = toMin(WEATHER.to);
+      // Open-Meteo's 15-minute precipitation is the sum of the preceding 15 min,
+      // so timestamp HH:MM covers [HH:MM - 15 min, HH:MM].
+      const slots = m.time
+        .map((t, i) => ({
+          start: toMin(t.slice(11, 16)) - 15,
+          prob: m.precipitation_probability[i],
+          mm: m.precipitation[i],
+          code: m.weather_code[i],
+        }))
+        .filter(x => x.start >= fromMin && x.start < toEndMin);
+      const wet = slots.filter(x => x.mm * 4 >= WEATHER.rainMm && (x.prob == null || x.prob >= WEATHER.rainProb));
+      rainy = wet.length > 0;
+      const temp = `${Math.round(w.current.temperature_2m)}°`;
+      if (rainy) {
+        const snow = wet.every(x => isSnow(x.code));
+        const kind = snow ? "Schnee" : "Regen";
+        const heaviest = Math.max(...wet.map(x => x.mm * 4));
+        const n = 1 + WEATHER.drops.filter(x => heaviest >= x).length;
+        const drops = document.createElement("span");
+        drops.className = "drops";
+        for (let i = 0; i < 5; i++) {
+          const d = document.createElement("span");
+          d.textContent = snow ? "❄️" : "💧";
+          if (i >= n) d.className = "off";
+          drops.append(d);
+        }
+        const d = new Date(now());
+        const soon = wet[0].start <= d.getHours() * 60 + d.getMinutes();
+        const when = soon ? "" : ` ab ${fmtMinOfDay(wet[0].start)}`;
+        el.weather.replaceChildren(drops, `${temp} · ${kind}${when}`);
+        el.weather.title = `${STRENGTH[n]} ${kind}${when} (bis ${heaviest.toFixed(1)} mm/h)`;
+      } else {
+        el.weather.replaceChildren(`☀️ ${temp}`);
+        el.weather.title = `Trocken bis ${WEATHER.to}`;
+      }
+      el.weather.hidden = false;
+    } catch (e) {
+      if (req !== weatherReq) return;
+      rainy = false;
+      el.weather.hidden = true;
+    }
   }
   buildParents();
   renderBuddy();
   tick();
 }
 
-el.done.addEventListener("click", pressDone);
-el.undo.addEventListener("click", undo);
-el.reset.addEventListener("click", reset);
-el.leaveAt.addEventListener("change", () => setLeave(el.leaveAt.value));
-el.start.addEventListener("click", () => {
+// ---- postcodes (plz.js, loaded the first time the place is edited) ----
+let plzMap = null, plzLoading = null;
+function loadPlz() {
+  if (plzMap) return Promise.resolve(plzMap);
+  return plzLoading || (plzLoading = new Promise(resolve => {
+    const s = document.createElement("script");
+    s.src = "plz.js";
+    s.onload = () => {
+      plzMap = new Map((window.GETREADY_PLZ || "").split("\n").map(line => {
+        const [plz, name, lat, lon] = line.split(";");
+        return [plz, { name, lat: Number(lat), lon: Number(lon) }];
+      }));
+      resolve(plzMap);
+    };
+    s.onerror = () => { plzLoading = null; s.remove(); resolve(null); };
+    document.head.append(s);
+  }));
+}
+
+// ---- wizard and settings ----
+// Both edit a draft copy of the settings; it only counts once saved.
+let setup = null;   // { mode: "wizard" | "settings", draft, step, canClose }
+const setupOpen = () => !el.setup.hidden;
+function openSettings() {
+  setup = { mode: "settings", draft: copy(S) };
+  renderSetup();
+}
+function openWizard(draft, canClose) {
+  setup = { mode: "wizard", draft, step: 0, canClose };
+  renderSetup();
+}
+function renderSetup() {
+  el.setup.hidden = false;
+  (setup.mode === "wizard" ? renderWizard : renderSettings)();
+  el.setup.scrollTop = 0;
+}
+function closeSetup() {
+  document.querySelector(".sheet")?.remove();
+  el.setup.hidden = true;
+  el.setup.replaceChildren();
+  setup = null;
+}
+function saveSetup() {
+  const s = normalize(setup.draft);
+  if (!s.kids.length) return toast("Die Liste des Kindes braucht mindestens eine Sache.");
+  const moved = s.lat !== S.lat || s.lon !== S.lon;
+  S = s;
+  storeSettings();
+  closeSetup();
+  if (!started) begin();
+  rebuild();
+  tick();
+  if (moved) loadWeather();
+}
+
+const STEPS = [
+  {
+    title: "Willkommen bei GetReady!",
+    lead: "GetReady! führt dein Kind Sache für Sache durch den Morgen, mit einer Uhr, die zeigt, wie viel Zeit noch bleibt, damit ihr pünktlich aus dem Haus kommt.",
+    body: c => c.append(h("div", { class: "hello", "aria-hidden": "true" }, "🌞")),
+    next: () => "Los geht's",
+  },
+  {
+    title: "Postleitzahl",
+    lead: "Nur fürs Wetter: Regnet es am Morgen, kommen Regensachen auf die Liste der Eltern. Die Postleitzahl bleibt auf diesem Gerät.",
+    body: (c, d, changed) => placeField(c, d, changed),
+    next: d => d.lat != null ? "Weiter" : "Ohne Wetter weiter",
+  },
+  {
+    title: "Wann müsst ihr los?",
+    lead: "Um diese Zeit müsst ihr aus dem Haus. Wann der Morgen beginnt, rechnet GetReady! aus den Minuten der Liste aus.",
+    body: (c, d, changed) => leaveField(c, d, changed),
+  },
+  {
+    title: "Was macht dein Kind am Morgen?",
+    lead: "Tippe an, was dazugehört, und zieh die Sachen am Griff ⠿ in die richtige Reihenfolge. Namen, Minuten und Tage kannst du ändern.",
+    body: (c, d, changed) => listEditor(c, d, "kids", changed),
+    ok: d => d.kids.length > 0,
+  },
+  {
+    title: "Und die Eltern?",
+    lead: "Was ihr am Morgen erledigen müsst. Diese Liste hat keine Uhr: einfach abhaken.",
+    body: (c, d, changed) => listEditor(c, d, "parents", changed),
+    next: () => "Fertig",
+    skip: d => { d.parents = []; },
+  },
+];
+function renderWizard() {
+  const st = STEPS[setup.step], d = setup.draft, last = setup.step === STEPS.length - 1;
+  const next = h("button", { type: "button", class: "btn", onclick: () => {
+    if (last) return saveSetup();
+    setup.step++;
+    renderSetup();
+  } });
+  const changed = () => {
+    next.textContent = st.next ? st.next(d) : "Weiter";
+    next.disabled = st.ok ? !st.ok(d) : false;
+  };
+  const stepBody = h("div", { class: "setup-body" });
+  el.setup.replaceChildren(h("div", { class: "setup-inner" },
+    h("div", { class: "setup-top" },
+      h("div", { class: "dots", role: "img", "aria-label": `Schritt ${setup.step + 1} von ${STEPS.length}` },
+        STEPS.map((_, i) => h("i", { class: i <= setup.step ? "on" : null }))),
+      setup.canClose && h("button", { type: "button", class: "ghost", onclick: closeSetup }, "Abbrechen")),
+    h("h1", {}, st.title),
+    h("p", { class: "lead" }, st.lead),
+    stepBody,
+    h("div", { class: "setup-nav" },
+      setup.step > 0 && h("button", { type: "button", class: "btn soft", onclick: () => { setup.step--; renderSetup(); } }, "Zurück"),
+      h("span", { class: "grow" }),
+      st.skip && h("button", { type: "button", class: "ghost", onclick: () => { st.skip(d); saveSetup(); } }, "Überspringen"),
+      next)));
+  changed();
+  st.body(stepBody, d, changed);
+}
+function renderSettings() {
+  const d = setup.draft;
+  const sec = (title, lead, fill) => {
+    const c = h("div");
+    fill(c);
+    return h("section", { class: "sec" }, h("h2", {}, title), lead && h("p", { class: "lead small" }, lead), c);
+  };
+  el.setup.replaceChildren(h("div", { class: "setup-inner" },
+    h("div", { class: "setup-top bar" },
+      h("button", { type: "button", class: "btn soft small", onclick: closeSetup }, "Abbrechen"),
+      h("button", { type: "button", class: "btn small", onclick: saveSetup }, "Fertig")),
+    h("h1", {}, "Einstellungen"),
+    sec("Ort", "Nur fürs Wetter: Regnet es am Morgen, kommen Regensachen auf die Liste der Eltern.", c => placeField(c, d)),
+    sec("Losgehzeit", "Wann ihr aus dem Haus müsst. Nur für heute ändern: oben bei «los um».", c => leaveField(c, d)),
+    sec("Liste Kind", null, c => listEditor(c, d, "kids")),
+    sec("Liste Eltern", null, c => listEditor(c, d, "parents")),
+    h("section", { class: "sec" },
+      h("button", { type: "button", class: "btn soft", onclick: () => openWizard(d, true) }, "Assistent neu starten")),
+    h("p", { class: "about" },
+      "GetReady! · Wetterdaten: ",
+      h("a", { href: "https://open-meteo.com/", target: "_blank", rel: "noopener" }, "Open-Meteo.com"),
+      " (CC BY 4.0) · Postleitzahlen: © swisstopo · Alle Einstellungen bleiben auf diesem Gerät.")));
+}
+
+// Swiss postcode → place and coordinates (for the weather only).
+function placeField(c, d, changed = () => {}) {
+  const input = h("input", {
+    type: "text", inputmode: "numeric", autocomplete: "postal-code", maxlength: "4",
+    placeholder: "z.B. 8001", "aria-label": "Postleitzahl", value: d.plz || "",
+  });
+  const status = h("p", { class: "status", "aria-live": "polite" });
+  const show = (cls, text) => { status.className = `status ${cls}`; status.textContent = text; };
+  const none = () => show("", "Ohne Postleitzahl gibt es kein Wetter.");
+  if (d.plz && d.lat != null) show("ok", `${d.plz} ${d.place} ✓`);
+  else if (d.lat != null) show("ok", `Eigener Ort (${d.lat}, ${d.lon}) ✓`);
+  else none();
+  let seq = 0;
+  input.addEventListener("input", async () => {
+    const v = input.value.replace(/\D/g, "").slice(0, 4);
+    if (v !== input.value) input.value = v;
+    const n = ++seq;
+    delete d.plz; delete d.place; delete d.lat; delete d.lon;
+    if (v.length < 4) { v ? show("", "") : none(); changed(); return; }
+    const map = await loadPlz();
+    if (n !== seq) return;
+    const hit = map && map.get(v);
+    if (hit) {
+      Object.assign(d, { plz: v, place: hit.name, lat: hit.lat, lon: hit.lon });
+      show("ok", `${v} ${hit.name} ✓`);
+    } else {
+      show("bad", map ? "Diese Postleitzahl kenne ich nicht." : "Die Postleitzahlen konnten nicht geladen werden.");
+    }
+    changed();
+  });
+  c.append(h("div", { class: "field" }, h("span", { class: "big-emo", "aria-hidden": "true" }, "📍"), input), status);
+  loadPlz();
+}
+
+function leaveField(c, d, changed = () => {}) {
+  const input = h("input", { type: "time", step: "60", "aria-label": "Losgehzeit", value: d.leave });
+  const set = () => {
+    const v = input.value.slice(0, 5);
+    if (!/^\d\d:\d\d$/.test(v)) return;
+    d.leave = v;
+    refreshSums();
+    changed();
+  };
+  input.addEventListener("input", set);
+  input.addEventListener("change", set);
+  input.addEventListener("blur", () => { input.value = d.leave; });
+  c.append(h("div", { class: "field" }, h("span", { class: "big-emo", "aria-hidden": "true" }, "🏫"), input));
+}
+
+// "Start um 06:56 · los um 07:30 · 34 min" for the kids' list being edited.
+function sumText(d) {
+  if (!d.kids.length) return "Noch nichts auf der Liste.";
+  const wd = weekday();
+  const mins = d.kids.filter(t => onDay(t, wd)).reduce((s, t) => s + t.min, 0);
+  const pre = d.kids.some(t => t.days) ? "Heute: " : "";
+  return `${pre}Start um ${fmtMinOfDay(toMin(d.leave) - mins)} · los um ${d.leave} · ${mins}\u00a0min`;
+}
+function refreshSums() {
+  if (setup) el.setup.querySelectorAll(".ed-sum").forEach(e => { e.textContent = sumText(setup.draft); });
+}
+function daysLabel(days) {
+  if (!days) return "jeden Tag";
+  const parts = [];
+  for (let i = 0; i < days.length;) {
+    let j = i;
+    while (j + 1 < days.length && days[j + 1] === days[j] + 1) j++;
+    if (j - i >= 2) parts.push(`${WEEKDAYS[days[i] - 1]}–${WEEKDAYS[days[j] - 1]}`);
+    else for (let k = i; k <= j; k++) parts.push(WEEKDAYS[days[k] - 1]);
+    i = j + 1;
+  }
+  return parts.join(", ");
+}
+const newId = () => "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function firstGrapheme(s) {
+  s = (s || "").trim();
+  if (!s) return "";
+  if (window.Intl && Intl.Segmenter) return [...new Intl.Segmenter().segment(s)][0].segment;
+  return Array.from(s)[0];
+}
+
+// The list editor, for the kid's list (with minutes) and the parents' list:
+// tick suggestions on or off, drag to reorder, rename, change minutes and
+// weekdays, add own items.
+function listEditor(c, d, kind, onChange = () => {}) {
+  const timed = kind === "kids";
+  const catalog = timed ? KID_CATALOG : PARENT_CATALOG;
+  const spare = [];          // own items taken off the list: offered again below
+  const open = new Set();    // rows with the weekday buttons showing
+  const own = { emoji: "⭐", name: "" };
+  const changed = () => { refreshSums(); onChange(); };
+
+  const add = t => {
+    if (spare.includes(t)) { spare.splice(spare.indexOf(t), 1); d[kind].push(t); }
+    else d[kind].push({ ...t });
+    render();
+  };
+  const remove = t => {
+    d[kind] = d[kind].filter(x => x !== t);
+    if (!catalog.some(x => x.id === t.id)) spare.push(t);
+    open.delete(t.id);
+    render();
+  };
+  function stepper(t) {
+    const input = h("input", { type: "number", inputmode: "numeric", min: "1", max: "90", "aria-label": "Minuten", value: String(t.min) });
+    const set = v => { t.min = Math.min(90, Math.max(1, v)); input.value = t.min; changed(); };
+    input.addEventListener("input", () => {
+      const v = Math.round(Number(input.value));
+      if (v >= 1 && v <= 90) { t.min = v; changed(); }
+    });
+    input.addEventListener("blur", () => { input.value = t.min; });
+    return h("span", { class: "stepper" },
+      h("button", { type: "button", "aria-label": "Eine Minute weniger", onclick: () => set(t.min - 1) }, "−"),
+      input, h("span", { class: "unit" }, "min"),
+      h("button", { type: "button", "aria-label": "Eine Minute mehr", onclick: () => set(t.min + 1) }, "+"));
+  }
+  function week(t) {
+    return h("div", { class: "ed-week" }, WEEKDAYS.map((label, i) => {
+      const n = i + 1, on = onDay(t, n);
+      return h("button", { type: "button", class: on ? "day on" : "day", "aria-pressed": String(on), onclick: () => {
+        const days = [1, 2, 3, 4, 5, 6, 7].filter(x => x === n ? !on : onDay(t, x));
+        if (!days.length) return toast("Mindestens an einem Tag");
+        if (days.length === 7) delete t.days; else t.days = days;
+        render();
+      } }, label);
+    }));
+  }
+  function row(t, list) {
+    const name = h("input", { type: "text", class: "ed-name", maxlength: "40", enterkeyhint: "done", "aria-label": "Name", value: t.name });
+    name.addEventListener("input", () => { const v = name.value.trim(); if (v) t.name = v; });
+    name.addEventListener("blur", () => { name.value = t.name; });
+    name.addEventListener("keydown", e => { if (e.key === "Enter") name.blur(); });
+    const grip = h("span", { class: "ed-grip", title: "Ziehen zum Verschieben", "aria-hidden": "true" }, "⠿");
+    const card = h("div", { class: "ed-card" },
+      grip,
+      h("button", { type: "button", class: "ed-check", title: "Von der Liste nehmen", "aria-label": "Von der Liste nehmen", onclick: () => remove(t) }, "✓"),
+      h("button", { type: "button", class: "ed-emo", title: "Emoji ändern", "aria-label": "Emoji ändern",
+        onclick: () => pickEmoji(t.emoji, em => { t.emoji = em; render(); }) }, t.emoji),
+      name,
+      h("div", { class: "ed-more" },
+        timed && stepper(t),
+        h("button", { type: "button", class: open.has(t.id) ? "pill on" : "pill", "aria-expanded": String(open.has(t.id)),
+          onclick: () => { open.has(t.id) ? open.delete(t.id) : open.add(t.id); render(); } }, "📅 ", daysLabel(t.days))),
+      open.has(t.id) && week(t));
+    const li = h("li", { "data-id": t.id }, card);
+    sortable({ list, li, grip, mover: card, vertical: true, scroller: el.setup, onDrop: ids => {
+      const byId = new Map(d[kind].map(x => [x.id, x]));
+      d[kind] = ids.map(id => byId.get(id));
+      render();
+    } });
+    return li;
+  }
+  function ownForm() {
+    const emo = h("button", { type: "button", class: "ed-emo", title: "Emoji wählen", "aria-label": "Emoji wählen" }, own.emoji);
+    emo.addEventListener("click", () => pickEmoji(own.emoji, em => { own.emoji = em; emo.textContent = em; }));
+    const name = h("input", { type: "text", maxlength: "40", enterkeyhint: "done", "aria-label": "Name der eigenen Sache",
+      placeholder: timed ? "z.B. Velohelm anziehen" : "z.B. Geschenk einpacken", value: own.name });
+    name.addEventListener("input", () => { own.name = name.value; });
+    const addOwn = () => {
+      const n = name.value.trim();
+      if (!n) return name.focus();
+      d[kind].push({ id: newId(), emoji: own.emoji, name: n, ...(timed ? { min: 5 } : {}) });
+      own.emoji = "⭐"; own.name = "";
+      render();
+    };
+    name.addEventListener("keydown", e => { if (e.key === "Enter") addOwn(); });
+    return h("div", { class: "ed-own" }, emo, name, h("button", { type: "button", class: "btn small", onclick: addOwn }, "Hinzufügen"));
+  }
+  function render() {
+    const has = new Set(d[kind].map(t => t.id));
+    const offer = catalog.filter(t => !has.has(t.id)).concat(spare);
+    const list = h("ol", { class: "ed-list" });
+    list.append(...d[kind].map(t => row(t, list)));
+    c.replaceChildren(...[
+      timed && h("p", { class: "ed-sum", "aria-live": "polite" }),
+      d[kind].length ? list : h("p", { class: "ed-empty" }, timed ? "Noch nichts auf der Liste: tippe unten etwas an." : "Keine Sachen für die Eltern."),
+      offer.length > 0 && h("h3", { class: "ed-h" }, "Vorschläge"),
+      offer.length > 0 && h("div", { class: "ed-suggest" }, offer.map(t =>
+        h("button", { type: "button", class: "sugg", onclick: () => add(t) },
+          h("span", { class: "box", "aria-hidden": "true" }),
+          h("span", { class: "emo-s", "aria-hidden": "true" }, t.emoji),
+          t.name,
+          timed && h("span", { class: "time" }, `${t.min} min`)))),
+      h("h3", { class: "ed-h" }, "Eigene Sache"),
+      ownForm(),
+    ].filter(Boolean));
+    changed();
+  }
+  render();
+}
+
+// Emoji picker: a grid of suggestions, or any emoji typed on the keyboard.
+function pickEmoji(current, done) {
+  const sheet = h("div", { class: "sheet" });
+  const close = () => sheet.remove();
+  const choose = em => { if (!em) return own.focus(); close(); done(em); };
+  const own = h("input", { type: "text", class: "emoji-own", maxlength: "16", placeholder: "🙂", "aria-label": "Eigenes Emoji" });
+  own.addEventListener("keydown", e => { if (e.key === "Enter") choose(firstGrapheme(own.value)); });
+  sheet.addEventListener("click", e => { if (e.target === sheet) close(); });
+  sheet.append(h("div", { class: "sheet-card", role: "dialog", "aria-label": "Emoji wählen" },
+    h("h3", {}, "Emoji wählen"),
+    h("div", { class: "emoji-grid" }, EMOJIS.map(em =>
+      h("button", { type: "button", class: em === current ? "on" : null, onclick: () => choose(em) }, em))),
+    h("p", { class: "lead small" }, "Oder irgendein Emoji von der Tastatur:"),
+    h("div", { class: "emoji-row" }, own,
+      h("button", { type: "button", class: "btn small", onclick: () => choose(firstGrapheme(own.value)) }, "Übernehmen")),
+    h("div", { class: "sheet-nav" }, h("button", { type: "button", class: "ghost", onclick: close }, "Abbrechen"))));
+  document.body.append(sheet);
+}
+
+// ⚙️ opens the settings only when held, so a kid doesn't open them by accident.
+let holdTimer = 0;
+function holdStart(e) {
+  if (e.type === "pointerdown" && e.button !== 0) return;
+  if (e.type === "keydown" && (e.repeat || (e.key !== "Enter" && e.key !== " "))) return;
+  e.preventDefault();
+  clearTimeout(holdTimer);
+  el.gear.classList.add("holding");
+  holdTimer = setTimeout(() => {
+    holdTimer = 0;
+    el.gear.classList.remove("holding");
+    openSettings();
+  }, HOLD_MS);
+}
+function holdEnd() {
+  if (!holdTimer) return;
+  clearTimeout(holdTimer);
+  holdTimer = 0;
+  el.gear.classList.remove("holding");
+  toast("Für die Einstellungen ⚙️ gedrückt halten");
+}
+
+function begin() {
   unlockAudio();
   started = true;
   el.start.hidden = true;
   tick();
-});
+}
+el.done.addEventListener("click", pressDone);
+el.undo.addEventListener("click", undo);
+el.reset.addEventListener("click", reset);
+el.leaveAt.addEventListener("change", () => setLeave(el.leaveAt.value));
+el.start.addEventListener("click", begin);
 el.finish.addEventListener("click", () => {
   // tapping the finish screen just closes it; the routine stays complete
   el.finish.hidden = true; finishDismissed = true;
 });
+el.gear.addEventListener("pointerdown", holdStart);
+el.gear.addEventListener("keydown", holdStart);
+["pointerup", "pointercancel", "pointerleave", "keyup"].forEach(t => el.gear.addEventListener(t, holdEnd));
+el.gear.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("keydown", e => {
-  if (e.key === " " || e.key === "Enter") { if (!el.start.hidden) el.start.click(); else if (e.target === body) pressDone(); }
+  if (e.key === "Escape") {
+    const sheet = document.querySelector(".sheet");
+    if (sheet) sheet.remove();
+    else if (setup && (setup.mode === "settings" || setup.canClose)) closeSetup();
+    return;
+  }
+  if (setupOpen()) return;
+  if (e.key === " " || e.key === "Enter") { if (!el.start.hidden) begin(); else if (e.target === body) pressDone(); }
 });
 
-buildKids();
-buildParents();
-renderBuddy();
-renderLeave();
+loadDay();
+rebuild();
 tick();
 setInterval(tick, 250);
 loadWeather();
 setInterval(loadWeather, 30 * 60 * 1000);
+if (firstRun) {   // a fresh device: set up first
+  el.start.hidden = true;
+  openWizard(copy(S), false);
+}
 </script>
 </body>
 </html>

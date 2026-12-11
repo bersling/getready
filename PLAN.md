@@ -2,25 +2,34 @@
 
 Goal: turn the family-specific morning timer into a generic app that other
 families can set up themselves, and publish it to the App Store as
-**GetReady!**, German only for now. Same approach as Toddler Games
-(`~/IT-Projects/toddler-games`): a static web app wrapped with Capacitor, with
-App Store metadata and submission scripted over the App Store Connect API.
+**GetReady!**, German only for now. Two separate apps: the **web app** (this
+repo's `index.html`, GitHub Pages) and a **native iOS app** in SwiftUI. App
+Store metadata and submission get scripted over the App Store Connect API, as
+in Toddler Games (`~/IT-Projects/toddler-games`).
 
-Written 2026-12-11. Status: **not started**. Work through the phases in order;
-each one ships on its own.
+Written 2026-12-11. Status: **Phase 1 done** (2026-12-11), Phase 2 next. Work
+through the phases in order; each one ships on its own.
 
 ## Decisions already made
 
 | Topic | Decision |
 | ----- | -------- |
 | Name | **GetReady!** in the App Store (German UI, no localisation yet) |
+| Apps | A web app and a **separate native iOS app (SwiftUI)**. No Capacitor or other web wrapper (decided 2026-12-11). Android later, as its own native app. |
 | Time model | The family sets **when they have to leave**. Every task keeps its own length; the start is `leave time − sum of today's task minutes`. Never squeeze tasks to fit. |
 | Weekday items | Items (kid and parents) can be limited to certain weekdays. Nothing smarter: no "every second Friday", no dates. |
 | Parents' list | Gets its own wizard step, with the same editor as the kid's list. |
 | Web version (GitHub Pages) | Same content as the app: generic and customisable, wizard on first visit. |
 | Our own family | We use the **local** `index.html`. The buddy chip and swim dates stay private to it, through the git-ignored `personal.js`. Neither the web version nor the App Store app has them. The private-link hash (`#buddy=...`) isn't needed any more and can go. |
 
-## Phase 1: generic web app (this repo, GitHub Pages)
+## Phase 1: generic web app (this repo, GitHub Pages) — done
+
+Built 2026-12-11 as planned; the README documents the result. Differences
+from the plan below: swisstopo publishes the PLZ table in WGS84 too, so
+`tools/build-plz.mjs` needs no LV95 conversion. Also added: devices that used
+the first version keep their routine instead of getting the wizard; an hour
+after the leave time the screen shows "Bis morgen!" instead of beeping; a new
+day resets the progress even if the app stays open overnight.
 
 ### Settings, stored on the device
 
@@ -112,18 +121,26 @@ The web version and the app never load `personal.js`, so they stay generic.
 - Everything in the wizard can be changed later in the settings.
 - README documents the wizard, settings and data model.
 
-## Phase 2: iOS app (Capacitor)
+## Phase 2: native iOS app (SwiftUI)
 
-- New folder `app/` with a Capacitor 8 project (as in Toddler Games). A small
-  copy step puts `index.html` (plus the PLZ table) into `app/www/`; no bundler.
-- **Before running `npm install`**, check with the user: the global rule says
-  no installs on the host. Toddler Games has a project-local `node_modules`
-  and CocoaPods, so a project-local install is probably fine, but ask.
+- New folder `ios/` with an Xcode project (SwiftUI, iOS 17+, iPhone and iPad).
+  A separate implementation, not a wrapper: the web app (Phase 1) is the
+  working spec for behaviour, texts and the data model (see README).
+- Same features as the web app: wizard, settings (hold ⚙️), the timer screen
+  with both lists, weekdays, the per-day leave time, weather and rain gear,
+  stickers, sounds, practice mode for screenshots (a launch argument instead
+  of `?at=`).
+- Settings as `Codable` in `UserDefaults` (or a JSON file), same shape as
+  `getready:settings`. The PLZ table ships as a bundled resource generated
+  from the same swisstopo data (extend `tools/build-plz.mjs` to also write
+  JSON).
 - Native touches, worth having anyway and they help with review
   (guideline 4.2, minimum functionality):
-  - keep the screen awake while the app is open,
+  - keep the screen awake while the app is open (`isIdleTimerDisabled`),
   - audio session `playback`, so the beeps sound even with the silent switch on,
   - iPhone and iPad, portrait and landscape, no status bar.
+- No packages needed if possible (URLSession for Open-Meteo, AVFoundation for
+  the tones). If one turns out to be needed, ask first.
 - Icon and splash: the sunrise 🌞 look of the start screen.
 - Put it on our own phone with the `ios-ship` skill and run a real morning
   with it.
@@ -163,4 +180,4 @@ Then scripted, as far as possible:
   mode (`?at=07:12`) and the default routine.
 - German description, subtitle and keywords.
 
-Android: possible later with the same Capacitor project. Not in scope now.
+Android: later, as its own native app (Kotlin, Jetpack Compose). Not in scope now.
