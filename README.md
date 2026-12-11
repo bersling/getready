@@ -20,7 +20,7 @@ so don't skip it.
 
 A device without settings opens a short wizard (under a minute):
 
-1. **Willkommen**: what the app does.
+1. **Willkommen**.
 2. **Postleitzahl** (Swiss, can be skipped): only for the weather. Rain in
    the morning puts **Regensachen** on the parents' list. A valid PLZ shows
    its place (`8134 Adliswil ✓`). Without one there's no weather.

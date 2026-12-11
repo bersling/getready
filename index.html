@@ -1551,30 +1551,25 @@ function saveSetup() {
 const STEPS = [
   {
     title: "Willkommen bei GetReady!",
-    lead: "Eine Sache nach der anderen, mit Uhr. So kommt ihr pünktlich los.",
     body: c => c.append(h("div", { class: "hello", "aria-hidden": "true" }, "🌞")),
     next: () => "Los geht's",
   },
   {
     title: "Postleitzahl",
-    lead: "Fürs Wetter: Bei Regen kommen Regensachen auf die Liste.",
     body: (c, d, changed) => placeField(c, d, changed),
-    next: d => d.lat != null ? "Weiter" : "Ohne Wetter weiter",
+    next: d => d.lat != null ? "Weiter" : "Überspringen",
   },
   {
     title: "Wann müsst ihr los?",
-    lead: "Den Start rechnet GetReady! aus.",
     body: (c, d, changed) => leaveField(c, d, changed),
   },
   {
     title: "Was macht dein Kind am Morgen?",
-    lead: "Antippen zum Auswählen, am ⠿ ziehen zum Sortieren.",
     body: (c, d, changed) => listEditor(c, d, "kids", changed),
     ok: d => d.kids.length > 0,
   },
   {
     title: "Und die Eltern?",
-    lead: "Ohne Uhr, einfach abhaken.",
     body: (c, d, changed) => listEditor(c, d, "parents", changed),
     next: () => "Fertig",
     skip: d => { d.parents = []; },
@@ -1598,7 +1593,7 @@ function renderWizard() {
         STEPS.map((_, i) => h("i", { class: i <= setup.step ? "on" : null }))),
       setup.canClose && h("button", { type: "button", class: "ghost", onclick: closeSetup }, "Abbrechen")),
     h("h1", {}, st.title),
-    h("p", { class: "lead" }, st.lead),
+    st.lead && h("p", { class: "lead" }, st.lead),
     stepBody,
     h("div", { class: "setup-nav" },
       setup.step > 0 && h("button", { type: "button", class: "btn soft", onclick: () => { setup.step--; renderSetup(); } }, "Zurück"),
@@ -1620,8 +1615,8 @@ function renderSettings() {
       h("button", { type: "button", class: "btn soft small", onclick: closeSetup }, "Abbrechen"),
       h("button", { type: "button", class: "btn small", onclick: saveSetup }, "Fertig")),
     h("h1", {}, "Einstellungen"),
-    sec("Ort", "Fürs Wetter: Bei Regen kommen Regensachen auf die Liste.", c => placeField(c, d)),
-    sec("Losgehzeit", "Nur für heute: oben bei «los um».", c => leaveField(c, d)),
+    sec("Ort", null, c => placeField(c, d)),
+    sec("Losgehzeit", null, c => leaveField(c, d)),
     sec("Liste Kind", null, c => listEditor(c, d, "kids")),
     sec("Liste Eltern", null, c => listEditor(c, d, "parents")),
     h("section", { class: "sec" },
@@ -1636,11 +1631,11 @@ function renderSettings() {
 function placeField(c, d, changed = () => {}) {
   const input = h("input", {
     type: "text", inputmode: "numeric", autocomplete: "postal-code", maxlength: "4",
-    placeholder: "z.B. 8001", "aria-label": "Postleitzahl", value: d.plz || "",
+    placeholder: "PLZ", "aria-label": "Postleitzahl", value: d.plz || "",
   });
   const status = h("p", { class: "status", "aria-live": "polite" });
   const show = (cls, text) => { status.className = `status ${cls}`; status.textContent = text; };
-  const none = () => show("", "Ohne PLZ kein Wetter.");
+  const none = () => show("", "");
   if (d.plz && d.lat != null) show("ok", `${d.plz} ${d.place} ✓`);
   else if (d.lat != null) show("ok", `Eigener Ort (${d.lat}, ${d.lon}) ✓`);
   else none();
@@ -1683,7 +1678,7 @@ function leaveField(c, d, changed = () => {}) {
 
 // "Start um 06:56 · los um 07:30 · 34 min" for the kids' list being edited.
 function sumText(d) {
-  if (!d.kids.length) return "Noch nichts auf der Liste.";
+  if (!d.kids.length) return "";
   const wd = weekday();
   const mins = d.kids.filter(t => onDay(t, wd)).reduce((s, t) => s + t.min, 0);
   const pre = d.kids.some(t => t.days) ? "Heute: " : "";
@@ -1787,7 +1782,7 @@ function listEditor(c, d, kind, onChange = () => {}) {
     const emo = h("button", { type: "button", class: "ed-emo", title: "Emoji wählen", "aria-label": "Emoji wählen" }, own.emoji);
     emo.addEventListener("click", () => pickEmoji(own.emoji, em => { own.emoji = em; emo.textContent = em; }));
     const name = h("input", { type: "text", maxlength: "40", enterkeyhint: "done", "aria-label": "Name der eigenen Sache",
-      placeholder: timed ? "z.B. Velohelm anziehen" : "z.B. Geschenk einpacken", value: own.name });
+      placeholder: "Eigene Sache", value: own.name });
     name.addEventListener("input", () => { own.name = name.value; });
     const addOwn = () => {
       const n = name.value.trim();
@@ -1806,7 +1801,7 @@ function listEditor(c, d, kind, onChange = () => {}) {
     list.append(...d[kind].map(t => row(t, list)));
     c.replaceChildren(...[
       timed && h("p", { class: "ed-sum", "aria-live": "polite" }),
-      d[kind].length ? list : h("p", { class: "ed-empty" }, timed ? "Noch nichts ausgewählt." : "Keine Sachen."),
+      d[kind].length > 0 && list,
       offer.length > 0 && h("h3", { class: "ed-h" }, "Vorschläge"),
       offer.length > 0 && h("div", { class: "ed-suggest" }, offer.map(t =>
         h("button", { type: "button", class: "sugg", onclick: () => add(t) },
