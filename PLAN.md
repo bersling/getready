@@ -1,0 +1,161 @@
+# Plan: Get Ready for every family (App Store)
+
+Goal: turn the family-specific morning timer into a generic app that other
+families can set up themselves, and publish it to the App Store as
+**Get Ready**, German only for now. Same approach as Toddler Games
+(`~/IT-Projects/toddler-games`): a static web app wrapped with Capacitor, with
+App Store metadata and submission scripted over the App Store Connect API.
+
+Written 2026-12-11. Status: **not started**. Work through the phases in order;
+each one ships on its own.
+
+## Decisions already made
+
+| Topic | Decision |
+| ----- | -------- |
+| Name | **Get Ready** (German UI, no localisation yet) |
+| Time model | The family sets **when they have to leave**. Every task keeps its own length; the start is `leave time − sum of today's task minutes`. Never squeeze tasks to fit. |
+| Weekday items | Items (kid and parents) can be limited to certain weekdays. Nothing smarter: no "every second Friday", no dates. |
+| Parents' list | Gets its own wizard step, with the same editor as the kid's list. |
+| Web version (GitHub Pages) | Same content as the app: generic and customisable, wizard on first visit. |
+| Our own family | We use the **local** `index.html`. The buddy chip and swim dates stay private to it, through the git-ignored `personal.js`. Neither the web version nor the App Store app has them. The private-link hash (`#buddy=...`) isn't needed any more and can go. |
+
+## Phase 1: generic web app (this repo, GitHub Pages)
+
+### Settings, stored on the device
+
+One `localStorage` key, `getready:settings`, versioned:
+
+```js
+{
+  v: 1,
+  plz: "8001", place: "Zürich", lat: 47.37, lon: 8.54,   // all optional
+  leave: "07:30",                                       // "HH:MM"
+  kids:    [{ id, emoji, name, min, days? }],           // in routine order
+  parents: [{ id, emoji, name, days? }],
+}
+```
+
+- `days` is a list of weekdays (1 = Monday ... 7 = Sunday). Missing = every day.
+- The start time is derived, never stored: today's kid items (after the
+  weekday filter) summed up, counted back from the leave time.
+- The per-day "los um" chip in the header stays: it overrides `leave` for
+  today only (already built).
+- Dragging items in the main screen writes the new order back into `kids`.
+- `Regensachen` stays automatic on rainy days (not in the settings).
+- Stickers, sounds, the per-day progress and practice mode (`?at=`, `?speed=`)
+  stay as they are.
+
+### Wizard (first start, or "Assistent neu starten" in the settings)
+
+0. **Willkommen**: one sentence on what the app does.
+1. **Postleitzahl**, Swiss only, can be skipped. Explain it's only for the
+   weather: rain in the morning → Regensachen on the parents' list. Show the
+   town name once a valid PLZ is entered ("8134 Adliswil ✓").
+2. **Wann müsst ihr los?** A time field (default 07:30).
+3. **Was macht dein Kind am Morgen?** A list editor:
+   - a catalog of common items, **5 preselected** (suggestion: Frühstücken,
+     Anziehen, Zähne putzen, Jacke anziehen, Schuhe anziehen),
+   - tick items on or off, drag to reorder, tap to rename, change the minutes,
+     set weekdays,
+   - add your own item with a name and an emoji (curated emoji grid plus a
+     text field for any emoji from the keyboard),
+   - shows live: "Start um 06:55 · los um 07:30".
+4. **Und die Eltern?** Same editor; Znüni vorbereiten and Wasserflasche füllen
+   preselected. Can be skipped.
+
+Catalog ideas (German, Swiss wording), minutes in brackets:
+
+- Kid: 🥣 Frühstücken (15), 🥛 Milch trinken (10), 🪥 Zähne putzen (5),
+  🪮 Haare kämmen (4), 👕 Anziehen (9), 🚽 Aufs WC gehen (3),
+  🧼 Hände waschen (2), 💦 Gesicht waschen (2), 🛏️ Bett machen (3),
+  🎒 Schulthek packen (3), 🧥 Jacke anziehen (2), 👟 Schuhe anziehen (3),
+  🧢 Mütze und Handschuhe (2), 🧴 Sonnencreme (2), 💊 Medizin nehmen (1),
+  🐱 Haustier füttern (3), 👋 Tschüss sagen (2).
+- Parents: 🍎 Znüni vorbereiten, 💧 Wasserflasche füllen, 📚 Bibliothek,
+  🩱 Badesachen einpacken, 👟 Turnsachen einpacken, 🥪 Zmittag einpacken,
+  ✍️ Hausaufgaben unterschreiben.
+
+### Settings screen
+
+A ⚙️ button in the header. Hold it for about 2 seconds to open the settings,
+so the kid doesn't open them by accident. Same sections as the wizard (Ort,
+Losgehzeit, Liste Kind, Liste Eltern), plus "Assistent neu starten" and an
+"Über" line with the weather credit (Open-Meteo data is CC BY 4.0 and needs
+attribution).
+
+### PLZ → coordinates
+
+Bundle a Swiss PLZ table with coordinates in the app (swisstopo's open
+"Amtliches Ortschaftenverzeichnis", about 4000 rows, converted LV95 → WGS84
+once by a script in this repo). It works offline, checks the PLZ at once, and
+the PLZ never leaves the device. Only the weather request sends coordinates,
+as today. (Fallback if the table turns out to be awkward: the Open-Meteo
+geocoding API, which also searches by postal code.)
+
+### Our own (local) version
+
+We open the local `index.html`, which loads the git-ignored `personal.js`.
+Give `personal.js` an optional `settings` object with our routine (today's
+`TASKS` and `PARENTS`, leave 07:55, our lat/lon). When there are no saved
+settings yet, it seeds them, so the local version opens with our routine and
+no wizard. The private extras keep working on top, from `personal.js` only:
+the buddy chip, and swim dates turning Badesachen on only on those Fridays.
+The web version and the app never load `personal.js`, so they stay generic.
+
+### Phase 1 is done when
+
+- A fresh browser gets the wizard, finishes it in under a minute, and the
+  morning runs with the chosen items, times and weather.
+- The local version (with `personal.js`) opens with our routine, buddy chip
+  and swim dates, and no wizard.
+- Everything in the wizard can be changed later in the settings.
+- README documents the wizard, settings and data model.
+
+## Phase 2: iOS app (Capacitor)
+
+- New folder `app/` with a Capacitor 8 project (as in Toddler Games). A small
+  copy step puts `index.html` (plus the PLZ table) into `app/www/`; no bundler.
+- **Before running `npm install`**, check with the user: the global rule says
+  no installs on the host. Toddler Games has a project-local `node_modules`
+  and CocoaPods, so a project-local install is probably fine, but ask.
+- Native touches, worth having anyway and they help with review
+  (guideline 4.2, minimum functionality):
+  - keep the screen awake while the app is open,
+  - audio session `playback`, so the beeps sound even with the silent switch on,
+  - iPhone and iPad, portrait and landscape, no status bar.
+- Icon and splash: the sunrise 🌞 look of the start screen.
+- Put it on our own phone with the `ios-ship` skill and run a real morning
+  with it.
+
+## Phase 3: App Store
+
+Needs the user:
+
+- **Create the app record in App Store Connect** by hand. Apple's API can't
+  create apps. Name "Get Ready" might be taken; fallback "Get Ready – Morgenroutine".
+  Same developer account and team as Toddler Games (`MTV8K47N4D`).
+- Choose the bundle id (e.g. `com.toddlergames.getready` or a personal one).
+
+Then scripted, as far as possible:
+
+- Copy `asc-metadata.mjs` / `asc-submit.mjs` from Toddler Games, adapt them to
+  the new app id and one locale (`de-DE`). Reuse the same App Store Connect API
+  key, read from outside this repo. **This repo is public: never commit
+  keys, `.env` or `.p8` files.**
+- Script archive and upload (`xcodebuild archive` + `-exportArchive` with the
+  API key). That's the step Toddler Games still does by hand, so do it so
+  both can use it.
+- Privacy policy and support page on GitHub Pages (`privacy.html`). App Privacy:
+  "Data Not Collected". Settings stay on the device; the weather request sends
+  coordinates to Open-Meteo, which answers in real time.
+- **Check Open-Meteo's terms before submitting.** The free API is for
+  non-commercial use. A free app without ads should be fine, but confirm it.
+  Alternatives: MeteoSwiss open data, or Apple WeatherKit.
+- Category Lifestyle (or Education), **not** the Kids category (extra rules
+  on links and data). Age rating 4+.
+- Screenshots for iPhone 6.9" and iPad 13" from the simulator, using practice
+  mode (`?at=07:12`) and the default routine.
+- German description, subtitle and keywords.
+
+Android: possible later with the same Capacitor project. Not in scope now.
