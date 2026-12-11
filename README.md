@@ -25,6 +25,11 @@ The morning has a hard window, **07:15 to 07:55**, and every task has a
   - **Late?** The lost time comes out of the next task, so the morning still
     ends at 07:55.
   - Ticking a later task ahead of time frees its budget for the current one.
+- **Leaving earlier (or later) today?** Tap the leave time in the header
+  (`🏫 los um 07:55 · Start 07:15`) and change it. Every task keeps its
+  length, so the start moves with it: leaving at 07:45 means starting at
+  07:05. It's bold while changed, counts for today only (tomorrow it's back
+  to 07:55), and clearing the field goes back to normal.
 
 ## What it does
 
@@ -38,10 +43,14 @@ The morning has a hard window, **07:15 to 07:55**, and every task has a
   They count: the morning is only finished when both lists are ticked. Once
   the kid's list is done, the middle shows the parents' next open to-do
   ("noch 2 Sachen · für die Eltern") and **Fertig** ticks that.
-- **Weather**: the header shows the current temperature and an icon, fetched
-  from [Open-Meteo](https://open-meteo.com) (free, no key). If rain or snow is
-  forecast between 07:00 and 17:00 (probability of 40% or more, or any
-  precipitation), the header says when it starts (`🌧️ 9° · Regen ab 10:00`)
+- **Weather**: the header shows the current temperature, fetched
+  from [Open-Meteo](https://open-meteo.com) (free, no key), with a sun if it
+  stays dry between 07:30 and 12:30 (`☀️ 9°`). If real rain or snow is
+  forecast in that window (at least 0.5 mm/h AND 60% probability in a
+  15-minute slot), the sun becomes five drops (❄️ for snow), filled by the
+  heaviest slot's strength and the rest greyed out: 1 drop from 0.5 mm/h,
+  2 from 1, 3 from 2.5, 4 from 5, 5 from 10 mm/h (1-2 light, 3 medium, 4-5
+  heavy). It also says when it starts (`💧💧💧 9° · Regen ab 10:00`),
   and a **Regensachen** item (Schirm, Stiefel, Regenhose, Regenjacke) is added
   to the parents' list. Location and thresholds live in the `WEATHER`
   constant at the top of the script; the default is Zürich (the personal
