@@ -2,7 +2,7 @@
 
 Goal: turn the family-specific morning timer into a generic app that other
 families can set up themselves, and publish it to the App Store as
-**Get Ready**, German only for now. Same approach as Toddler Games
+**GetReady!**, German only for now. Same approach as Toddler Games
 (`~/IT-Projects/toddler-games`): a static web app wrapped with Capacitor, with
 App Store metadata and submission scripted over the App Store Connect API.
 
@@ -13,7 +13,7 @@ each one ships on its own.
 
 | Topic | Decision |
 | ----- | -------- |
-| Name | **Get Ready** (German UI, no localisation yet) |
+| Name | **GetReady!** in the App Store (German UI, no localisation yet) |
 | Time model | The family sets **when they have to leave**. Every task keeps its own length; the start is `leave time − sum of today's task minutes`. Never squeeze tasks to fit. |
 | Weekday items | Items (kid and parents) can be limited to certain weekdays. Nothing smarter: no "every second Friday", no dates. |
 | Parents' list | Gets its own wizard step, with the same editor as the kid's list. |
@@ -130,12 +130,17 @@ The web version and the app never load `personal.js`, so they stay generic.
 
 ## Phase 3: App Store
 
-Needs the user:
+App record, created 2026-12-11:
 
-- **Create the app record in App Store Connect** by hand. Apple's API can't
-  create apps. Name "Get Ready" might be taken; fallback "Get Ready – Morgenroutine".
-  Same developer account and team as Toddler Games (`MTV8K47N4D`).
-- Choose the bundle id (e.g. `com.toddlergames.getready` or a personal one).
+| Field | Value |
+| ----- | ----- |
+| Name | GetReady! |
+| Apple ID (app id for the API) | `6846095511` |
+| Bundle ID | `com.bersling.getready` (explicit, no capabilities) |
+| SKU | `getready` |
+| Primary language | German |
+| Team | `MTV8K47N4D`, same account as Toddler Games |
+| App Store Connect | https://appstoreconnect.apple.com/apps/6846095511 |
 
 Then scripted, as far as possible:
 
