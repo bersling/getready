@@ -1537,7 +1537,7 @@ function closeSetup() {
 }
 function saveSetup() {
   const s = normalize(setup.draft);
-  if (!s.kids.length) return toast("Die Liste des Kindes braucht mindestens eine Sache.");
+  if (!s.kids.length) return toast("Mindestens eine Sache fürs Kind");
   const moved = s.lat !== S.lat || s.lon !== S.lon;
   S = s;
   storeSettings();
@@ -1551,30 +1551,30 @@ function saveSetup() {
 const STEPS = [
   {
     title: "Willkommen bei GetReady!",
-    lead: "GetReady! führt dein Kind Sache für Sache durch den Morgen, mit einer Uhr, die zeigt, wie viel Zeit noch bleibt, damit ihr pünktlich aus dem Haus kommt.",
+    lead: "Eine Sache nach der anderen, mit Uhr. So kommt ihr pünktlich los.",
     body: c => c.append(h("div", { class: "hello", "aria-hidden": "true" }, "🌞")),
     next: () => "Los geht's",
   },
   {
     title: "Postleitzahl",
-    lead: "Nur fürs Wetter: Regnet es am Morgen, kommen Regensachen auf die Liste der Eltern. Die Postleitzahl bleibt auf diesem Gerät.",
+    lead: "Fürs Wetter: Bei Regen kommen Regensachen auf die Liste.",
     body: (c, d, changed) => placeField(c, d, changed),
     next: d => d.lat != null ? "Weiter" : "Ohne Wetter weiter",
   },
   {
     title: "Wann müsst ihr los?",
-    lead: "Um diese Zeit müsst ihr aus dem Haus. Wann der Morgen beginnt, rechnet GetReady! aus den Minuten der Liste aus.",
+    lead: "Den Start rechnet GetReady! aus.",
     body: (c, d, changed) => leaveField(c, d, changed),
   },
   {
     title: "Was macht dein Kind am Morgen?",
-    lead: "Tippe an, was dazugehört, und zieh die Sachen am Griff ⠿ in die richtige Reihenfolge. Namen, Minuten und Tage kannst du ändern.",
+    lead: "Antippen zum Auswählen, am ⠿ ziehen zum Sortieren.",
     body: (c, d, changed) => listEditor(c, d, "kids", changed),
     ok: d => d.kids.length > 0,
   },
   {
     title: "Und die Eltern?",
-    lead: "Was ihr am Morgen erledigen müsst. Diese Liste hat keine Uhr: einfach abhaken.",
+    lead: "Ohne Uhr, einfach abhaken.",
     body: (c, d, changed) => listEditor(c, d, "parents", changed),
     next: () => "Fertig",
     skip: d => { d.parents = []; },
@@ -1620,8 +1620,8 @@ function renderSettings() {
       h("button", { type: "button", class: "btn soft small", onclick: closeSetup }, "Abbrechen"),
       h("button", { type: "button", class: "btn small", onclick: saveSetup }, "Fertig")),
     h("h1", {}, "Einstellungen"),
-    sec("Ort", "Nur fürs Wetter: Regnet es am Morgen, kommen Regensachen auf die Liste der Eltern.", c => placeField(c, d)),
-    sec("Losgehzeit", "Wann ihr aus dem Haus müsst. Nur für heute ändern: oben bei «los um».", c => leaveField(c, d)),
+    sec("Ort", "Fürs Wetter: Bei Regen kommen Regensachen auf die Liste.", c => placeField(c, d)),
+    sec("Losgehzeit", "Nur für heute: oben bei «los um».", c => leaveField(c, d)),
     sec("Liste Kind", null, c => listEditor(c, d, "kids")),
     sec("Liste Eltern", null, c => listEditor(c, d, "parents")),
     h("section", { class: "sec" },
@@ -1629,7 +1629,7 @@ function renderSettings() {
     h("p", { class: "about" },
       "GetReady! · Wetterdaten: ",
       h("a", { href: "https://open-meteo.com/", target: "_blank", rel: "noopener" }, "Open-Meteo.com"),
-      " (CC BY 4.0) · Postleitzahlen: © swisstopo · Alle Einstellungen bleiben auf diesem Gerät.")));
+      " (CC BY 4.0) · PLZ: © swisstopo")));
 }
 
 // Swiss postcode → place and coordinates (for the weather only).
@@ -1640,7 +1640,7 @@ function placeField(c, d, changed = () => {}) {
   });
   const status = h("p", { class: "status", "aria-live": "polite" });
   const show = (cls, text) => { status.className = `status ${cls}`; status.textContent = text; };
-  const none = () => show("", "Ohne Postleitzahl gibt es kein Wetter.");
+  const none = () => show("", "Ohne PLZ kein Wetter.");
   if (d.plz && d.lat != null) show("ok", `${d.plz} ${d.place} ✓`);
   else if (d.lat != null) show("ok", `Eigener Ort (${d.lat}, ${d.lon}) ✓`);
   else none();
@@ -1658,7 +1658,7 @@ function placeField(c, d, changed = () => {}) {
       Object.assign(d, { plz: v, place: hit.name, lat: hit.lat, lon: hit.lon });
       show("ok", `${v} ${hit.name} ✓`);
     } else {
-      show("bad", map ? "Diese Postleitzahl kenne ich nicht." : "Die Postleitzahlen konnten nicht geladen werden.");
+      show("bad", map ? "Unbekannte PLZ" : "PLZ-Liste nicht geladen");
     }
     changed();
   });
@@ -1806,7 +1806,7 @@ function listEditor(c, d, kind, onChange = () => {}) {
     list.append(...d[kind].map(t => row(t, list)));
     c.replaceChildren(...[
       timed && h("p", { class: "ed-sum", "aria-live": "polite" }),
-      d[kind].length ? list : h("p", { class: "ed-empty" }, timed ? "Noch nichts auf der Liste: tippe unten etwas an." : "Keine Sachen für die Eltern."),
+      d[kind].length ? list : h("p", { class: "ed-empty" }, timed ? "Noch nichts ausgewählt." : "Keine Sachen."),
       offer.length > 0 && h("h3", { class: "ed-h" }, "Vorschläge"),
       offer.length > 0 && h("div", { class: "ed-suggest" }, offer.map(t =>
         h("button", { type: "button", class: "sugg", onclick: () => add(t) },
@@ -1834,7 +1834,7 @@ function pickEmoji(current, done) {
     h("h3", {}, "Emoji wählen"),
     h("div", { class: "emoji-grid" }, EMOJIS.map(em =>
       h("button", { type: "button", class: em === current ? "on" : null, onclick: () => choose(em) }, em))),
-    h("p", { class: "lead small" }, "Oder irgendein Emoji von der Tastatur:"),
+    h("p", { class: "lead small" }, "Oder eigenes:"),
     h("div", { class: "emoji-row" }, own,
       h("button", { type: "button", class: "btn small", onclick: () => choose(firstGrapheme(own.value)) }, "Übernehmen")),
     h("div", { class: "sheet-nav" }, h("button", { type: "button", class: "ghost", onclick: close }, "Abbrechen"))));
@@ -1860,7 +1860,7 @@ function holdEnd() {
   clearTimeout(holdTimer);
   holdTimer = 0;
   el.gear.classList.remove("holding");
-  toast("Für die Einstellungen ⚙️ gedrückt halten");
+  toast("⚙️ gedrückt halten");
 }
 
 function begin() {
