@@ -7,7 +7,8 @@ repo's `index.html`, GitHub Pages) and a **native iOS app** in SwiftUI. App
 Store metadata and submission get scripted over the App Store Connect API, as
 in Toddler Games (`~/IT-Projects/toddler-games`).
 
-Written 2026-12-11. Status: **Phase 1 done** (2026-12-11), Phase 2 next. Work
+Written 2026-12-11. Status: **Phase 1 done** (2026-12-11; phone layout
+redone 2026-12-12), **Phase 2 next**. Work
 through the phases in order; each one ships on its own.
 
 ## Decisions already made
@@ -15,7 +16,8 @@ through the phases in order; each one ships on its own.
 | Topic | Decision |
 | ----- | -------- |
 | Name | **GetReady!** in the App Store (German UI, no localisation yet) |
-| Apps | A web app and a **separate native iOS app (SwiftUI)**. No Capacitor or other web wrapper (decided 2026-12-11). Android later, as its own native app. |
+| Apps | A web app and a **separate native iOS app (SwiftUI)**. No Capacitor, Flutter or other cross-platform layer: the best UX wins (decided 2026-12-11, confirmed 2026-12-12). Android later, as its own native app. |
+| UI texts | Only titles, labels and buttons. **No explanatory or marketing sentences** anywhere in the app (no intro lines, no hints, no empty-state texts). |
 | Time model | The family sets **when they have to leave**. Every task keeps its own length; the start is `leave time − sum of today's task minutes`. Never squeeze tasks to fit. |
 | Weekday items | Items (kid and parents) can be limited to certain weekdays. Nothing smarter: no "every second Friday", no dates. |
 | Parents' list | Gets its own wizard step, with the same editor as the kid's list. |
@@ -29,7 +31,10 @@ from the plan below: swisstopo publishes the PLZ table in WGS84 too, so
 `tools/build-plz.mjs` needs no LV95 conversion. Also added: devices that used
 the first version keep their routine instead of getting the wizard; an hour
 after the leave time the screen shows "Bis morgen!" instead of beeping; a new
-day resets the progress even if the app stays open overnight.
+day resets the progress even if the app stays open overnight. The wizard
+and settings have no explanatory texts (see "UI texts" above), so the
+sentences planned below for the wizard were left out. On 2026-12-12 the phone
+layout was redone (see Phase 2, "Phone screen").
 
 ### Settings, stored on the device
 
@@ -57,10 +62,10 @@ One `localStorage` key, `getready:settings`, versioned:
 
 ### Wizard (first start, or "Assistent neu starten" in the settings)
 
-0. **Willkommen**: one sentence on what the app does.
-1. **Postleitzahl**, Swiss only, can be skipped. Explain it's only for the
-   weather: rain in the morning → Regensachen on the parents' list. Show the
-   town name once a valid PLZ is entered ("8134 Adliswil ✓").
+0. **Willkommen**: the sun and the name, nothing else.
+1. **Postleitzahl**, Swiss only, can be skipped ("Überspringen"). Used for
+   the weather: rain in the morning → Regensachen on the parents' list. Show
+   the town name once a valid PLZ is entered ("8134 Adliswil ✓").
 2. **Wann müsst ihr los?** A time field (default 07:30).
 3. **Was macht dein Kind am Morgen?** A list editor:
    - a catalog of common items, **5 preselected** (suggestion: Frühstücken,
@@ -127,7 +132,9 @@ Goal: the best possible UX on the phone, so full native Swift/SwiftUI
 (confirmed 2026-12-12). Same stack and setup as `~/IT-Projects/babymonitor`:
 look there first for the Xcode project layout, signing and shipping.
 
-The phone screen (web app since 2026-12-12) is the layout to start from;
+### Phone screen
+
+The web app's phone screen (since 2026-12-12) is the layout to start from;
 make it feel native rather than copying it pixel by pixel:
 
 - top bar: clock, "los um 07:30" (tap to change today's leave time), weather, ⚙️;
@@ -143,6 +150,11 @@ make it feel native rather than copying it pixel by pixel:
 - ⚙️ needs a 2 s hold: a ring around it fills up, a short tap wiggles it and
   shows "Gedrückt halten";
 - no explanatory text anywhere, only titles, labels and buttons.
+
+iPad and phones in landscape: the kid's list on the side, the ring next to it
+(like the web app from 600 px wide).
+
+### Build
 
 - New folder `ios/` with an Xcode project (SwiftUI, iOS 17+, iPhone and iPad).
   A separate implementation, not a wrapper: the web app (Phase 1) is the
@@ -198,7 +210,7 @@ Then scripted, as far as possible:
 - Category Lifestyle (or Education), **not** the Kids category (extra rules
   on links and data). Age rating 4+.
 - Screenshots for iPhone 6.9" and iPad 13" from the simulator, using practice
-  mode (`?at=07:12`) and the default routine.
+  mode (the launch argument; `?at=07:12` on the web) and the default routine.
 - German description, subtitle and keywords.
 
 Android: later, as its own native app (Kotlin, Jetpack Compose). Not in scope now.
