@@ -8,8 +8,9 @@ Store metadata and submission get scripted over the App Store Connect API, as
 in Toddler Games (`~/IT-Projects/toddler-games`).
 
 Written 2026-12-11. Status (2026-12-12): **Phase 1 done**, **Phase 2 done**
-(the iOS app is built and installed on our iPhone), **Phase 3 next**. Work
-through the phases in order; each one ships on its own. The README documents
+(the iOS app is built and installed on our iPhone), **Phase 3 almost done**:
+everything is in App Store Connect; waiting for App Privacy (set by hand),
+then submit. Work through the phases in order; each one ships on its own. The README documents
 both apps as they are; this file holds the decisions and what's left to do.
 
 ## Decisions already made
@@ -155,98 +156,57 @@ How it turned out, beyond the original plan:
 - On the iPad simulator (iPadOS 26) apps run in windows, so the system status
   bar shows above the app; in full screen it's hidden like on the iPhone.
 
-Not confirmed yet: a whole real morning with the app on our phone (planned
-before submitting; ask whether it happened).
+A whole real morning with the app hasn't happened yet; the user decided to
+submit anyway (2026-12-12).
 
-## Phase 3: App Store — next
+## Phase 3: App Store — almost done
 
-App record, created 2026-12-11:
-
-| Field | Value |
-| ----- | ----- |
-| Name | GetReady! |
-| Apple ID (app id for the API) | `6846095511` |
-| Bundle ID | `com.bersling.getready` (explicit, no capabilities) |
-| SKU | `getready` |
-| Primary language | German |
-| Team | `MTV8K47N4D`, same account as Toddler Games |
-| App Store Connect | https://appstoreconnect.apple.com/apps/6846095511 |
+Built 2026-12-12; the README ("App Store") documents the scripts and how to
+release a new version. App record: **GetReady!**, app id `6846095511`, bundle
+ID `com.bersling.getready`, SKU `getready`, German, team `MTV8K47N4D`,
+https://appstoreconnect.apple.com/apps/6846095511.
 
 **This repo is public: never commit keys, `.env` or `.p8` files.**
 
-### Already in place
+Decided with the user (2026-12-12):
 
-- Version `1.0`, build `1` (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` in
-  `ios/project.yml`). Every upload needs a higher build number.
-- `ITSAppUsesNonExemptEncryption: false` (no export compliance questions),
-  display name **GetReady!**, the 1024 px icon without transparency.
-- Signing and API access: one App Store Connect API key, the same one Toddler
-  Games, babymonitor and switchbot use. Its IDs are in `ios/.env` (git-ignored:
-  `APPSTORECONNECT_KEY_ID`, `APPSTORECONNECT_ISSUER_ID`, plus `IPHONE_UDID`);
-  the key file is `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`.
-  `ios/ship.sh` shows the `xcodebuild` flags that sign with it.
-- The Open-Meteo credit ("Wetterdaten: Open-Meteo.com (CC BY 4.0)") and
-  "PLZ: © swisstopo" are in the app's settings.
+- **Switzerland only.** Liechtenstein was wanted too, but it has no App Store
+  territory of its own (not in Apple's list of 175).
+- **Released right after approval** (`AFTER_APPROVAL`).
+- Submit without waiting for a real morning with the app.
+- The texts and the 10 screenshots were shown and approved. Changed after
+  that: "⚙️" in the description became "das Zahnrad" (Apple refuses emoji
+  there). No promotional text.
 
-### Ask the user first (plain words)
+Done:
 
-- **Which countries?** The postcode lookup and the weather only know Swiss and
-  Liechtenstein postcodes, and the wording is Swiss (Znüni, Schulthek,
-  Zmittag). Elsewhere the app works, just without weather. Switzerland (and
-  Liechtenstein) only, or also Germany and Austria?
-- After approval: release at once, or by hand?
-- Did a real morning with the app happen (see Phase 2)?
+1. Privacy manifest: no tracking, no data; required-reason APIs
+   `UserDefaults` (CA92.1) and the active keyboards (54BD.1, the emoji field).
+2. Open-Meteo's terms: the free API is for non-commercial use, which they
+   define as "private or non-profit websites or apps that do not have
+   subscriptions or advertising". So the app stays free of ads and
+   subscriptions, or it needs a paid plan / another weather source.
+3. `privacy.html` on GitHub Pages: privacy policy and support page.
+4. `ios/release.sh`: archive and upload with the next free build number (also
+   for Toddler Games, see README). Build **3** is uploaded and processed
+   (build 2 never got uploaded: `Info.plist` had the build number baked in).
+5. `ios/scripts/`: `asc-metadata.mjs` (texts, URLs, category Lifestyle, age
+   4+, free, Switzerland, review contact and notes), `asc-screenshots.mjs`,
+   `asc-submit.mjs`; all applied except the submit.
+6. Screenshots: `AppStoreShots` UI test via `ios/shots.sh`, iPhone 17 Pro Max
+   and iPad Pro 13" (M5), 5 each: timer, late, rain + parents, sticker, the
+   kid's list in the wizard. The wizard now hides the status bar like the
+   rest of the app (it showed it, and the iPad window grip).
+7. The review notes tell App Review to tap "los um 07:30" and set today's
+   leave time to ~30 min from now; `FlowTests.testAfternoonLeaveTime` checks
+   that this starts the timer in the afternoon.
 
-### To do, in this order
+Left:
 
-1. **Privacy manifest** `ios/GetReady/PrivacyInfo.xcprivacy`: no tracking, no
-   collected data, and the required-reason API `UserDefaults`
-   (`NSPrivacyAccessedAPICategoryUserDefaults`, reason `CA92.1`: the app's own
-   data). Apple flags uploads that use `UserDefaults` without it.
-2. **Check Open-Meteo's terms.** The free API is for non-commercial use. A
-   free app without ads should be fine, but confirm it before submitting.
-   Alternatives: MeteoSwiss open data, or Apple WeatherKit.
-3. **`privacy.html` on GitHub Pages** (German, also the support page): no
-   account, no tracking, no data collected; settings and progress stay on the
-   device; with a postcode set, the weather request sends rounded coordinates
-   to Open-Meteo, which answers in real time. A contact for support.
-4. **Archive and upload script** (`ios/release.sh`): `xcodegen generate`,
-   `xcodebuild archive` (Release, `generic/platform=iOS`,
-   `-allowProvisioningUpdates` and the API key flags as in `ship.sh`) with a new
-   build number each time, then `-exportArchive` with an `ExportOptions.plist`
-   (`method` `app-store-connect`, `destination` `upload`). Toddler Games still
-   uploads by hand, so write it to work for both.
-5. **Metadata and submit scripts**: copy
-   `~/IT-Projects/toddler-games/scripts/asc-metadata.mjs` and
-   `asc-submit.mjs` (no dependencies; JWT + App Store Connect API) into
-   `ios/scripts/` and adapt them:
-   - `APP_ID` `6846095511`, one locale `de-DE`;
-   - read the key from `~/.appstoreconnect/private_keys/` with the IDs from
-     `ios/.env`. Toddler Games looks for `AuthKey_*.p8` in the working
-     folder, which must never happen in this repo;
-   - Toddler Games' metadata script copies the description from the previous
-     version. Version 1.0 has none, so this one writes the texts itself:
-     name, subtitle, description, keywords, promotional text, support URL and
-     privacy URL.
-   Write the German texts plainly, with no AI-sounding copy, and show them to
-   the user before uploading.
-6. **Screenshots** from the iOS 26.5 simulators: iPhone 6.9" = **iPhone 17 Pro
-   Max**, iPad 13" = **iPad Pro 13-inch (M5)**. Add a UI test like
-   `ScreenTour` that sets up the chosen screens with `-demo YES -at …` (UI
-   tests run Debug builds, so `-open` and `-rain` work too). The iPad
-   simulator runs apps in windows with the system status bar above them: set
-   it to full-screen apps, or at least clean the bar up with `xcrun simctl
-   status_bar <id> override --time 09:41 --batteryLevel 100`. Look at every
-   screenshot before uploading.
-7. **App Store Connect settings**: category Lifestyle (or Education; **not** the Kids
-   category: extra rules on links and data), age rating 4+, App Privacy "Data
-   Not Collected", price free, availability per the countries answer,
-   copyright. Review notes, in English: no login; the settings open by
-   **holding the ⚙️ button for 2 seconds** (on purpose, so kids don't open
-   them); the timer counts back from the leave time.
-8. **Submit** with the submit script, once the build has been processed.
-
-Our phone has the dev build (same bundle ID). Installing the App Store or
-TestFlight build over it may reset the settings: then run the wizard again.
+- **App Privacy** in App Store Connect: "Data Not Collected", then Publish.
+  Not in the API; the user does it.
+- Then `node ios/scripts/asc-submit.mjs --version 1.0 --build 3 --apply`.
+- After approval: install from the App Store over the dev build and check
+  the settings survive (same bundle ID; if not, run the wizard again).
 
 Android: later, as its own native app (Kotlin, Jetpack Compose). Not in scope now.

@@ -288,8 +288,9 @@ ios/
 
 **GetReady!** in the App Store: app id `6846095511`, bundle ID
 `com.bersling.getready`, team `MTV8K47N4D`, primary language German, sold in
-Switzerland and Liechtenstein only (the postcodes and the wording are Swiss),
-free, category Lifestyle, age 4+, released right after approval.
+Switzerland only (the postcodes and the wording are Swiss; Liechtenstein has
+no App Store territory of its own), free, category Lifestyle, age 4+,
+released right after approval.
 [App Store Connect](https://appstoreconnect.apple.com/apps/6846095511).
 
 Everything goes through the App Store Connect API with the same key as

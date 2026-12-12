@@ -27,7 +27,7 @@ const DESCRIPTION = `Ein Timer für den Morgen mit Kindern. Das Kind sieht immer
 • Sachen nur an bestimmten Wochentagen, zum Beispiel Turnsachen am Dienstag.
 • Mit Postleitzahl: Regnet es am Morgen, kommen die Regensachen auf die Liste der Eltern.
 • Heute früher oder später los? Die Zeit lässt sich für einen Tag ändern.
-• Die Einstellungen öffnen sich nur, wenn man ⚙️ zwei Sekunden lang gedrückt hält.
+• Die Einstellungen öffnen sich nur, wenn man das Zahnrad zwei Sekunden lang gedrückt hält.
 
 Kein Konto, keine Werbung, kein Tracking. Alles bleibt auf dem Gerät.
 
@@ -41,7 +41,9 @@ const VERSION_TEXT = {
 
 const VERSION = { copyright: '2026 Daniel Niederberger', releaseType: 'AFTER_APPROVAL' };
 const CATEGORY = 'LIFESTYLE';
-const TERRITORIES = ['CHE', 'LIE']; // the postcode lookup and the wording are Swiss
+// The postcode lookup and the wording are Swiss. Liechtenstein has no App Store territory of
+// its own (not in GET /territories).
+const TERRITORIES = ['CHE'];
 // The weather (Open-Meteo, CC BY 4.0) and the postcodes (swisstopo) come from others.
 const CONTENT_RIGHTS = 'USES_THIRD_PARTY_CONTENT';
 
@@ -64,7 +66,7 @@ const AGE_LEVELS = [
 ];
 const AGE_FLAGS = [
 	'advertising', 'ageAssurance', 'gambling', 'healthOrWellnessTopics', 'lootBox', 'messagingAndChat',
-	'parentalControls', 'unrestrictedWebAccess', 'userGeneratedContent',
+	'parentalControls', 'socialMedia', 'unrestrictedWebAccess', 'userGeneratedContent',
 ];
 
 const MAX = { name: 30, subtitle: 30, description: 4000, keywords: 100 };
@@ -196,6 +198,8 @@ run(async () => {
 	else {
 		console.log(`+ countries: ${TERRITORIES.join(', ')}`);
 		changes.push('countries');
+		// Apple wants every territory in the request, each with yes or no.
+		const all = (await api('GET', '/territories?limit=200')).data.map((t) => t.id);
 		if (apply)
 			await api('POST', '/v2/appAvailabilities', {
 				data: {
@@ -204,13 +208,13 @@ run(async () => {
 					relationships: {
 						app: { data: { type: 'apps', id: APP_ID } },
 						territoryAvailabilities: {
-							data: TERRITORIES.map((t) => ({ type: 'territoryAvailabilities', id: `\${${t}}` })),
+							data: all.map((t) => ({ type: 'territoryAvailabilities', id: `\${${t}}` })),
 						},
 					},
 				},
-				included: TERRITORIES.map((t) => ({
+				included: all.map((t) => ({
 					type: 'territoryAvailabilities', id: `\${${t}}`,
-					attributes: { available: true },
+					attributes: { available: TERRITORIES.includes(t) },
 					relationships: { territory: { data: { type: 'territories', id: t } } },
 				})),
 			});
