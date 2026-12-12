@@ -123,6 +123,25 @@ The web version and the app never load `personal.js`, so they stay generic.
 
 ## Phase 2: native iOS app (SwiftUI)
 
+Goal: the best possible UX on the phone, so full native Swift/SwiftUI
+(confirmed 2026-12-12). Same stack and setup as `~/IT-Projects/babymonitor`:
+look there first for the Xcode project layout, signing and shipping.
+
+The phone screen (web app since 2026-12-12) is the layout to start from;
+make it feel native rather than copying it pixel by pixel:
+
+- top bar: clock, "los um 07:30" (tap to change today's leave time), weather, ⚙️;
+- the routine as big emoji tiles, current one highlighted, done ones ticked
+  (two rows from 7 items);
+- the big ring with emoji, task name and time left; hours before the start
+  ("1:39:58");
+- a big **Fertig** button at the thumb, "Hoppla" to undo;
+- the parents' list in a sheet (native: `.sheet` with detents) behind
+  **👪 Eltern** with the number of open to-dos; "Neu starten" in that sheet;
+- ⚙️ needs a 2 s hold: a ring around it fills up, a short tap wiggles it and
+  shows "Gedrückt halten";
+- no explanatory text anywhere, only titles, labels and buttons.
+
 - New folder `ios/` with an Xcode project (SwiftUI, iOS 17+, iPhone and iPad).
   A separate implementation, not a wrapper: the web app (Phase 1) is the
   working spec for behaviour, texts and the data model (see README).
