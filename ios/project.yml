@@ -27,6 +27,9 @@ targets:
       path: Info.plist
       properties:
         CFBundleDisplayName: GetReady!
+        # from the build settings, so release.sh can set the build number
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen:

@@ -377,8 +377,11 @@ final class Morning {
 		weatherTask?.cancel()
 		guard let lat = settings.lat, let lon = settings.lon else { weather = nil; return }
 		#if DEBUG
-		let fake = UserDefaults.standard.integer(forKey: "rain")
-		if fake > 0 { weather = Weather.Report(temp: 9, rain: Weather.Rain(snow: false, drops: min(5, fake), startMin: 600)); return }
+		if UserDefaults.standard.object(forKey: "rain") != nil {   // -rain 0: a dry morning
+			let fake = UserDefaults.standard.integer(forKey: "rain")
+			weather = Weather.Report(temp: 9, rain: fake > 0 ? Weather.Rain(snow: false, drops: min(5, fake), startMin: 600) : nil)
+			return
+		}
 		#endif
 		weatherTask = Task { @MainActor in
 			let report = try? await Weather.fetch(lat: lat, lon: lon)

@@ -1,0 +1,221 @@
+#!/usr/bin/env node
+// Everything about the App Store page except screenshots and the build: texts, URLs,
+// category, age rating, price, countries, review notes, release type.
+//
+//   node ios/scripts/asc-metadata.mjs --version 1.0            # show what would change
+//   node ios/scripts/asc-metadata.mjs --version 1.0 --apply    # write it
+//
+// Idempotent: run it again after changing a text here. One locale, de-DE.
+// Not in the API, so done by hand in App Store Connect: App Privacy ("Data Not Collected").
+
+import { APP_ID, LOCALE, api, findVersion, run } from './asc.mjs';
+
+const URL_PAGE = 'https://bersling.github.io/getready/privacy.html'; // privacy and support
+
+const INFO = {
+	name: 'GetReady!',
+	subtitle: 'Morgenroutine für Kinder',
+	privacyPolicyUrl: URL_PAGE,
+};
+
+const DESCRIPTION = `Ein Timer für den Morgen mit Kindern. Das Kind sieht immer nur die nächste Sache: ein grosses Bild, eine Uhr, die abläuft, und den grünen Knopf «Fertig». Am Schluss gibt es einen Sticker.
+
+• Ihr stellt ein, wann ihr los müsst. Jede Sache hat ihre eigenen Minuten, daraus ergibt sich, wann der Morgen beginnt.
+• Früher fertig: Die gesparte Zeit kommt zur nächsten Sache dazu. Zu spät: Die nächste Sache wird kürzer, damit ihr trotzdem pünktlich loskommt.
+• Ist die Zeit um, wird der Bildschirm rot und es piept.
+• Eine eigene Liste für die Eltern, zum Beispiel Znüni vorbereiten oder Wasserflasche füllen.
+• Sachen nur an bestimmten Wochentagen, zum Beispiel Turnsachen am Dienstag.
+• Mit Postleitzahl: Regnet es am Morgen, kommen die Regensachen auf die Liste der Eltern.
+• Heute früher oder später los? Die Zeit lässt sich für einen Tag ändern.
+• Die Einstellungen öffnen sich nur, wenn man ⚙️ zwei Sekunden lang gedrückt hält.
+
+Kein Konto, keine Werbung, kein Tracking. Alles bleibt auf dem Gerät.
+
+Wetterdaten: Open-Meteo.com (CC BY 4.0). Postleitzahlen: © swisstopo.`;
+
+const VERSION_TEXT = {
+	description: DESCRIPTION,
+	keywords: 'timer,schule,kindergarten,uhr,pünktlich,checkliste,routine,morgen,familie,anziehen,zähneputzen',
+	supportUrl: URL_PAGE,
+};
+
+const VERSION = { copyright: '2026 Daniel Niederberger', releaseType: 'AFTER_APPROVAL' };
+const CATEGORY = 'LIFESTYLE';
+const TERRITORIES = ['CHE', 'LIE']; // the postcode lookup and the wording are Swiss
+// The weather (Open-Meteo, CC BY 4.0) and the postcodes (swisstopo) come from others.
+const CONTENT_RIGHTS = 'USES_THIRD_PARTY_CONTENT';
+
+const REVIEW_NOTES = `No account or login.
+
+GetReady! is a morning routine timer for kids. The parents set when they have to leave and what the kid does in the morning; the timer counts back from the leave time, one task at a time.
+
+To try it at any time of day: tap "los um 07:30" at the top left and set today's leave time to about 30 minutes from now. The timer starts right away. (Outside the morning the screen shows "Bis morgen!" or when the next morning starts.)
+
+Settings: press and HOLD the gear button (top right) for 2 seconds. This is on purpose, so kids don't open them by accident; a short tap only shows a hint.
+
+Weather is optional: with a Swiss postcode (e.g. 8001) the app gets the forecast from Open-Meteo; rain adds "Regensachen" to the parents' list.`;
+
+// Age rating 4+: nothing of the kind in the app.
+const AGE_LEVELS = [
+	'alcoholTobaccoOrDrugUseOrReferences', 'contests', 'gamblingSimulated', 'gunsOrOtherWeapons',
+	'horrorOrFearThemes', 'matureOrSuggestiveThemes', 'medicalOrTreatmentInformation',
+	'profanityOrCrudeHumor', 'sexualContentGraphicAndNudity', 'sexualContentOrNudity',
+	'violenceCartoonOrFantasy', 'violenceRealistic', 'violenceRealisticProlongedGraphicOrSadistic',
+];
+const AGE_FLAGS = [
+	'advertising', 'ageAssurance', 'gambling', 'healthOrWellnessTopics', 'lootBox', 'messagingAndChat',
+	'parentalControls', 'unrestrictedWebAccess', 'userGeneratedContent',
+];
+
+const MAX = { name: 30, subtitle: 30, description: 4000, keywords: 100 };
+
+let apply = false;
+const changes = [];
+
+/** Compare wanted with current attributes; PATCH the difference (on --apply). */
+async function sync(label, type, id, current, wanted, path = `/${type}/${id}`) {
+	const diff = Object.fromEntries(Object.entries(wanted).filter(([k, v]) => current?.[k] !== v));
+	if (!Object.keys(diff).length) return console.log(`= ${label}`);
+	for (const [k, v] of Object.entries(diff)) {
+		const show = typeof v === 'string' && v.length > 60 ? `${v.slice(0, 57).replace(/\n/g, ' ')}...` : v;
+		console.log(`~ ${label}.${k}: ${JSON.stringify(current?.[k] ?? null).slice(0, 40)} -> ${JSON.stringify(show)}`);
+	}
+	changes.push(label);
+	if (apply) await api('PATCH', path, { data: { type, id, attributes: diff } });
+}
+
+function check(texts) {
+	for (const [k, v] of Object.entries(texts))
+		if (MAX[k] && v.length > MAX[k]) throw new Error(`${k} is ${v.length} characters, max ${MAX[k]}`);
+}
+
+run(async () => {
+	const argv = process.argv.slice(2);
+	const versionString = argv.includes('--version') ? argv[argv.indexOf('--version') + 1] : undefined;
+	apply = argv.includes('--apply');
+	if (!versionString) throw new Error('--version <x.y> is required');
+	check({ ...INFO, ...VERSION_TEXT });
+	console.log(`app ${APP_ID} · version ${versionString} · ${apply ? 'APPLY' : 'plan only'}\n`);
+
+	const version = await findVersion(versionString);
+	if (!version) throw new Error(`no iOS version ${versionString}; create it in App Store Connect`);
+
+	// the app: content rights
+	const app = (await api('GET', `/apps/${APP_ID}`)).data;
+	await sync('app', 'apps', APP_ID, app.attributes, { contentRightsDeclaration: CONTENT_RIGHTS });
+
+	// app info (the one still being edited): category, name, subtitle, privacy URL, age rating
+	const infos = (await api('GET', `/apps/${APP_ID}/appInfos?include=primaryCategory`)).data;
+	const info = infos.find((i) => i.attributes.state !== 'READY_FOR_DISTRIBUTION') ?? infos[0];
+	const category = info.relationships.primaryCategory?.data?.id;
+	if (category === CATEGORY) console.log('= category');
+	else {
+		console.log(`~ category: ${category ?? null} -> ${CATEGORY}`);
+		changes.push('category');
+		if (apply)
+			await api('PATCH', `/appInfos/${info.id}`, {
+				data: {
+					type: 'appInfos', id: info.id,
+					relationships: { primaryCategory: { data: { type: 'appCategories', id: CATEGORY } } },
+				},
+			});
+	}
+	const infoLoc = (await api('GET', `/appInfos/${info.id}/appInfoLocalizations`)).data.find(
+		(l) => l.attributes.locale === LOCALE
+	);
+	await sync('appInfo', 'appInfoLocalizations', infoLoc.id, infoLoc.attributes, INFO);
+
+	const age = (await api('GET', `/appInfos/${info.id}/ageRatingDeclaration`)).data;
+	await sync('ageRating', 'ageRatingDeclarations', age.id, age.attributes, {
+		...Object.fromEntries(AGE_LEVELS.map((k) => [k, 'NONE'])),
+		...Object.fromEntries(AGE_FLAGS.map((k) => [k, false])),
+	});
+
+	// the version: copyright, release type, texts
+	await sync('version', 'appStoreVersions', version.id, version.attributes, VERSION);
+	const loc = (await api('GET', `/appStoreVersions/${version.id}/appStoreVersionLocalizations`)).data.find(
+		(l) => l.attributes.locale === LOCALE
+	);
+	await sync('versionText', 'appStoreVersionLocalizations', loc.id, loc.attributes, VERSION_TEXT);
+
+	// review details: the contact from ios/.env (git-ignored), and the notes
+	const review = {
+		contactFirstName: process.env.REVIEW_FIRST_NAME,
+		contactLastName: process.env.REVIEW_LAST_NAME,
+		contactPhone: process.env.REVIEW_PHONE,
+		contactEmail: process.env.REVIEW_EMAIL,
+		demoAccountRequired: false,
+		notes: REVIEW_NOTES,
+	};
+	if (Object.values(review).some((v) => v === undefined))
+		throw new Error('Set REVIEW_FIRST_NAME, REVIEW_LAST_NAME, REVIEW_PHONE, REVIEW_EMAIL in ios/.env');
+	const detail = (await api('GET', `/appStoreVersions/${version.id}/appStoreReviewDetail`).catch(() => ({}))).data;
+	if (detail) await sync('review', 'appStoreReviewDetails', detail.id, detail.attributes, review);
+	else {
+		console.log('+ review details');
+		changes.push('review');
+		if (apply)
+			await api('POST', '/appStoreReviewDetails', {
+				data: {
+					type: 'appStoreReviewDetails', attributes: review,
+					relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: version.id } } },
+				},
+			});
+	}
+
+	// price: free, set once
+	// (the schedule itself always exists; its prices answer 404 until one is set)
+	const prices = await api('GET', `/appPriceSchedules/${APP_ID}/manualPrices?limit=1`).catch(() => null);
+	if (prices?.data?.length) console.log('= price (set already; change it in App Store Connect)');
+	else {
+		const points = (await api('GET', `/apps/${APP_ID}/appPricePoints?filter[territory]=CHE&limit=200`)).data;
+		const free = points.find((p) => Number(p.attributes.customerPrice) === 0);
+		if (!free) throw new Error('no free price point found');
+		console.log('+ price: free');
+		changes.push('price');
+		if (apply)
+			await api('POST', '/appPriceSchedules', {
+				data: {
+					type: 'appPriceSchedules',
+					relationships: {
+						app: { data: { type: 'apps', id: APP_ID } },
+						baseTerritory: { data: { type: 'territories', id: 'CHE' } },
+						manualPrices: { data: [{ type: 'appPrices', id: '${free}' }] },
+					},
+				},
+				included: [{
+					type: 'appPrices', id: '${free}', attributes: { startDate: null },
+					relationships: { appPricePoint: { data: { type: 'appPricePoints', id: free.id } } },
+				}],
+			});
+	}
+
+	// countries: Switzerland and Liechtenstein, set once
+	const avail = await api('GET', `/apps/${APP_ID}/appAvailabilityV2`).catch(() => null);
+	if (avail?.data) console.log('= countries (set already; change them in App Store Connect)');
+	else {
+		console.log(`+ countries: ${TERRITORIES.join(', ')}`);
+		changes.push('countries');
+		if (apply)
+			await api('POST', '/v2/appAvailabilities', {
+				data: {
+					type: 'appAvailabilities',
+					attributes: { availableInNewTerritories: false },
+					relationships: {
+						app: { data: { type: 'apps', id: APP_ID } },
+						territoryAvailabilities: {
+							data: TERRITORIES.map((t) => ({ type: 'territoryAvailabilities', id: `\${${t}}` })),
+						},
+					},
+				},
+				included: TERRITORIES.map((t) => ({
+					type: 'territoryAvailabilities', id: `\${${t}}`,
+					attributes: { available: true },
+					relationships: { territory: { data: { type: 'territories', id: t } } },
+				})),
+			});
+	}
+
+	if (!changes.length) console.log('\nNothing to change.');
+	else console.log(apply ? `\n✅ Written: ${changes.join(', ')}` : '\nPlan only: re-run with --apply.');
+});

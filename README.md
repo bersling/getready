@@ -248,13 +248,14 @@ Practice runs and screenshots use launch arguments instead of `?at=`:
 -demo YES        the default routine with Zürich's weather, not stored
 -open settings   Debug builds: open settings | wizard | parents | finish
 -reset YES       Debug builds: forget today's progress first
--rain 3          Debug builds: pretend 3 drops of rain from 10:00
+-rain 3          Debug builds: pretend 3 drops of rain from 10:00 (-rain 0: dry, 9°)
 ```
 
 UI tests (`ios/GetReadyUITests`): `FlowTests` walk through the morning, the
-⚙️ hold, the settings, the wizard and the wide layouts; `ScreenTour` visits
+⚙️ hold, the settings, the wizard, the wide layouts and App Review's afternoon
+(a later leave time for today starts the timer); `ScreenTour` visits
 every screen (all timer states, rain, sheets, settings, list and emoji
-editors, every wizard step). With `TEST_RUNNER_SHOTS=<dir>` both save
+editors, every wizard step); `AppStoreShots` makes the App Store screenshots. With `TEST_RUNNER_SHOTS=<dir>` both save
 screenshots there. Look at all of them before shipping a UI change, on the
 newest iOS simulator (the look changes between iOS versions) and on a small
 phone (iPhone SE):
@@ -267,6 +268,11 @@ cd ios && xcodegen generate && xcodebuild test -project GetReady.xcodeproj \
 ```
 ios/
   project.yml                  xcodegen spec (target, Info.plist keys, UI tests)
+  ship.sh                      build and install on our iPhone
+  release.sh, ExportOptions.plist   archive and upload to App Store Connect
+  shots.sh                     the App Store screenshots
+  scripts/                     App Store Connect API: metadata, screenshots, submit
+  GetReady/PrivacyInfo.xcprivacy  privacy manifest
   GetReady/App/                entry, root view (wizard, settings, launch arguments)
   GetReady/Model/Settings.swift   settings, catalogs, normalize, "HH:MM" helpers
   GetReady/Model/Morning.swift    the day: clock, progress, timing, actions
@@ -277,3 +283,44 @@ ios/
   GetReady/Resources/plz.json  postcodes (tools/build-plz.mjs)
   GetReadyUITests/             UI tests and screenshots
 ```
+
+## App Store
+
+**GetReady!** in the App Store: app id `6846095511`, bundle ID
+`com.bersling.getready`, team `MTV8K47N4D`, primary language German, sold in
+Switzerland and Liechtenstein only (the postcodes and the wording are Swiss),
+free, category Lifestyle, age 4+, released right after approval.
+[App Store Connect](https://appstoreconnect.apple.com/apps/6846095511).
+
+Everything goes through the App Store Connect API with the same key as
+`ship.sh` (`ios/.env`, the `.p8` in `~/.appstoreconnect/private_keys/`; never
+in this public repo). `ios/.env` also holds the review contact
+(`REVIEW_FIRST_NAME`, `REVIEW_LAST_NAME`, `REVIEW_PHONE`, `REVIEW_EMAIL`).
+The node scripts have no dependencies; without `--apply` they only show what
+they would do.
+
+```
+ios/release.sh                                   # archive, upload; next build number from App Store Connect
+ios/shots.sh                                     # screenshots into ios/build/shots/{iphone,ipad}
+node ios/scripts/asc-metadata.mjs --version 1.0  # texts, URLs, category, age, price, countries, review notes
+node ios/scripts/asc-screenshots.mjs --version 1.0
+node ios/scripts/asc-submit.mjs --version 1.0 --build 3
+node ios/scripts/asc.mjs get "/apps/6846095511/appStoreVersions"   # any GET
+```
+
+- A new version: raise `MARKETING_VERSION` in `ios/project.yml`, create the
+  version in App Store Connect, then the steps above (`whatsNew` is needed
+  from the second version on; add it to `asc-metadata.mjs`).
+- `release.sh` also works for our other apps on the same team, e.g. Toddler
+  Games: `ios/release.sh --app 6447790341 --scheme App --workspace
+  ~/IT-Projects/toddler-games/client/ios/App/App.xcworkspace`.
+- Screenshots: iPhone 6.9" (iPhone 17 Pro Max) and iPad 13" (iPad Pro M5),
+  iOS 26.5 simulators, no captions. Look at every one before uploading.
+- `privacy.html` (GitHub Pages) is the privacy policy and the support page.
+- Not in the API, set by hand in App Store Connect: App Privacy, "Data Not
+  Collected".
+- The weather: Open-Meteo's free API is for non-commercial use; it counts
+  "private or non-profit websites or apps that do not have subscriptions or
+  advertising" as that, so the app must stay free of ads and subscriptions to
+  keep using it (else: a paid Open-Meteo plan, MeteoSwiss open data or
+  WeatherKit).

@@ -41,6 +41,22 @@ final class FlowTests: XCTestCase {
 		return e
 	}
 
+	// App Review tests in the afternoon: a later leave time for today starts the timer.
+	func testAfternoonLeaveTime() {
+		launch(["-demo", "YES", "-at", "15:00"])
+		XCTAssert(app.staticTexts["Bis morgen!"].waitForExistence(timeout: 5))
+		button("los um").tap()
+		let wheels = app.pickerWheels
+		XCTAssert(wheels.firstMatch.waitForExistence(timeout: 3))
+		wheels.element(boundBy: 0).adjust(toPickerWheelValue: "15")
+		wheels.element(boundBy: 1).adjust(toPickerWheelValue: "30")
+		shot("afternoon-picker")
+		app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97)).tap()
+		XCTAssert(text("bis 15:11").waitForExistence(timeout: 3))
+		XCTAssert(app.buttons["Fertig ✓"].isHittable)
+		shot("afternoon-running")
+	}
+
 	func testMorning() {
 		launch(["-demo", "YES", "-at", "07:00"])
 		XCTAssert(app.staticTexts["Frühstücken"].waitForExistence(timeout: 5))
