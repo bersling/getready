@@ -7,10 +7,10 @@ repo's `index.html`, GitHub Pages) and a **native iOS app** in SwiftUI. App
 Store metadata and submission get scripted over the App Store Connect API, as
 in Toddler Games (`~/IT-Projects/toddler-games`).
 
-Written 2026-12-11. Status: **Phase 1 done** (2026-12-11; phone layout
-redone 2026-12-12), **Phase 2 built** (2026-12-12, installed on our iPhone; a
-real morning with it still to run), **Phase 3 next**. Work through the phases
-in order; each one ships on its own.
+Written 2026-12-11. Status (2026-12-12): **Phase 1 done**, **Phase 2 done**
+(the iOS app is built and installed on our iPhone), **Phase 3 next**. Work
+through the phases in order; each one ships on its own. The README documents
+both apps as they are; this file holds the decisions and what's left to do.
 
 ## Decisions already made
 
@@ -35,7 +35,8 @@ after the leave time the screen shows "Bis morgen!" instead of beeping; a new
 day resets the progress even if the app stays open overnight. The wizard
 and settings have no explanatory texts (see "UI texts" above), so the
 sentences planned below for the wizard were left out. On 2026-12-12 the phone
-layout was redone (see Phase 2, "Phone screen").
+layout was redone: the strip of tiles, the ring, Fertig at the thumb, the
+parents' list in a drawer (README, "What it does").
 
 ### Settings, stored on the device
 
@@ -127,68 +128,37 @@ The web version and the app never load `personal.js`, so they stay generic.
 - Everything in the wizard can be changed later in the settings.
 - README documents the wizard, settings and data model.
 
-## Phase 2: native iOS app (SwiftUI) — built
+## Phase 2: native iOS app (SwiftUI) — done
 
-Built 2026-12-12 as planned; the README ("iOS app") documents the result.
-Differences from the plan below: no "Guten Morgen" tap screen (sound needs no
-unlock natively); list items are edited on their own page (tap a row), with
-swipe to remove and **Bearbeiten** to reorder; a `-demo` launch argument shows
-the default routine for screenshots; UI tests in `ios/GetReadyUITests` save
-screenshots, ready for Phase 3. On iPadOS 26 the simulator runs apps in
-windows, where the system status bar stays above the app; full screen hides it.
-Still open: run a real morning with it on our phone.
+Built 2026-12-12 in `ios/`; the README ("iOS app") documents it: features,
+build and install, launch arguments, UI tests, file layout. It has the same
+features, texts and data model as the web app, which stays the spec.
 
-Goal: the best possible UX on the phone, so full native Swift/SwiftUI
-(confirmed 2026-12-12). Same stack and setup as `~/IT-Projects/babymonitor`:
-look there first for the Xcode project layout, signing and shipping.
+How it turned out, beyond the original plan:
 
-### Phone screen
+- SwiftUI, iOS 17+, iPhone and iPad, all orientations, no packages. xcodegen
+  (`ios/project.yml`) generates the Xcode project and `Info.plist`; neither is
+  committed.
+- Phone: top bar, strip of tiles with the line for the whole morning, ring,
+  **Fertig** at the thumb, the parents' list in a sheet. From 600 pt wide
+  (iPad, phones in landscape): both lists on the side, as on the web.
+- No "Guten Morgen" tap screen (sound needs no unlock natively). The screen
+  stays on; sounds play with the silent switch on.
+- Lists in the wizard and settings: tap a row to edit it on its own page,
+  swipe to remove, **Bearbeiten** to reorder. Own emoji: one emoji from the
+  emoji keyboard.
+- Icon and launch screen: a drawn smiling sun (`ios/make-icon.swift`), not the
+  Apple 🌞 emoji, whose artwork belongs to Apple.
+- UI tests: `FlowTests` (the main flows) and `ScreenTour` (every screen as a
+  screenshot). Look at all screenshots before shipping a UI change, on the
+  newest iOS simulator and an iPhone SE.
+- On the iPad simulator (iPadOS 26) apps run in windows, so the system status
+  bar shows above the app; in full screen it's hidden like on the iPhone.
 
-The web app's phone screen (since 2026-12-12) is the layout to start from;
-make it feel native rather than copying it pixel by pixel:
+Not confirmed yet: a whole real morning with the app on our phone (planned
+before submitting; ask whether it happened).
 
-- top bar: clock, "los um 07:30" (tap to change today's leave time), weather, ⚙️;
-- the routine as a strip of big emoji tiles (never smaller than ~64 pt):
-  swipe it when there are many, it follows the current one; tap ticks, hold
-  lifts a tile to reorder; a line under it shows the whole morning, each item
-  as long as its minutes;
-- the big ring with emoji, task name and time left; hours before the start
-  ("1:39:58");
-- a big **Fertig** button at the thumb, "Hoppla" to undo;
-- the parents' list in a sheet (native: `.sheet` with detents) behind
-  **👪 Eltern** with the number of open to-dos; "Neu starten" in that sheet;
-- ⚙️ needs a 2 s hold: a ring around it fills up, a short tap wiggles it and
-  shows "Gedrückt halten";
-- no explanatory text anywhere, only titles, labels and buttons.
-
-iPad and phones in landscape: the kid's list on the side, the ring next to it
-(like the web app from 600 px wide).
-
-### Build
-
-- New folder `ios/` with an Xcode project (SwiftUI, iOS 17+, iPhone and iPad).
-  A separate implementation, not a wrapper: the web app (Phase 1) is the
-  working spec for behaviour, texts and the data model (see README).
-- Same features as the web app: wizard, settings (hold ⚙️), the timer screen
-  with both lists, weekdays, the per-day leave time, weather and rain gear,
-  stickers, sounds, practice mode for screenshots (a launch argument instead
-  of `?at=`).
-- Settings as `Codable` in `UserDefaults` (or a JSON file), same shape as
-  `getready:settings`. The PLZ table ships as a bundled resource generated
-  from the same swisstopo data (extend `tools/build-plz.mjs` to also write
-  JSON).
-- Native touches, worth having anyway and they help with review
-  (guideline 4.2, minimum functionality):
-  - keep the screen awake while the app is open (`isIdleTimerDisabled`),
-  - audio session `playback`, so the beeps sound even with the silent switch on,
-  - iPhone and iPad, portrait and landscape, no status bar.
-- No packages needed if possible (URLSession for Open-Meteo, AVFoundation for
-  the tones). If one turns out to be needed, ask first.
-- Icon and splash: the sunrise 🌞 look of the start screen.
-- Put it on our own phone with the `ios-ship` skill and run a real morning
-  with it.
-
-## Phase 3: App Store
+## Phase 3: App Store — next
 
 App record, created 2026-12-11:
 
@@ -202,25 +172,81 @@ App record, created 2026-12-11:
 | Team | `MTV8K47N4D`, same account as Toddler Games |
 | App Store Connect | https://appstoreconnect.apple.com/apps/6846095511 |
 
-Then scripted, as far as possible:
+**This repo is public: never commit keys, `.env` or `.p8` files.**
 
-- Copy `asc-metadata.mjs` / `asc-submit.mjs` from Toddler Games, adapt them to
-  the new app id and one locale (`de-DE`). Reuse the same App Store Connect API
-  key, read from outside this repo. **This repo is public: never commit
-  keys, `.env` or `.p8` files.**
-- Script archive and upload (`xcodebuild archive` + `-exportArchive` with the
-  API key). That's the step Toddler Games still does by hand, so do it so
-  both can use it.
-- Privacy policy and support page on GitHub Pages (`privacy.html`). App Privacy:
-  "Data Not Collected". Settings stay on the device; the weather request sends
-  coordinates to Open-Meteo, which answers in real time.
-- **Check Open-Meteo's terms before submitting.** The free API is for
-  non-commercial use. A free app without ads should be fine, but confirm it.
-  Alternatives: MeteoSwiss open data, or Apple WeatherKit.
-- Category Lifestyle (or Education), **not** the Kids category (extra rules
-  on links and data). Age rating 4+.
-- Screenshots for iPhone 6.9" and iPad 13" from the simulator, using practice
-  mode (the launch argument; `?at=07:12` on the web) and the default routine.
-- German description, subtitle and keywords.
+### Already in place
+
+- Version `1.0`, build `1` (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` in
+  `ios/project.yml`). Every upload needs a higher build number.
+- `ITSAppUsesNonExemptEncryption: false` (no export compliance questions),
+  display name **GetReady!**, the 1024 px icon without transparency.
+- Signing and API access: one App Store Connect API key, the same one Toddler
+  Games, babymonitor and switchbot use. Its IDs are in `ios/.env` (git-ignored:
+  `APPSTORECONNECT_KEY_ID`, `APPSTORECONNECT_ISSUER_ID`, plus `IPHONE_UDID`);
+  the key file is `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`.
+  `ios/ship.sh` shows the `xcodebuild` flags that sign with it.
+- The Open-Meteo credit ("Wetterdaten: Open-Meteo.com (CC BY 4.0)") and
+  "PLZ: © swisstopo" are in the app's settings.
+
+### Ask the user first (plain words)
+
+- **Which countries?** The postcode lookup and the weather only know Swiss and
+  Liechtenstein postcodes, and the wording is Swiss (Znüni, Schulthek,
+  Zmittag). Elsewhere the app works, just without weather. Switzerland (and
+  Liechtenstein) only, or also Germany and Austria?
+- After approval: release at once, or by hand?
+- Did a real morning with the app happen (see Phase 2)?
+
+### To do, in this order
+
+1. **Privacy manifest** `ios/GetReady/PrivacyInfo.xcprivacy`: no tracking, no
+   collected data, and the required-reason API `UserDefaults`
+   (`NSPrivacyAccessedAPICategoryUserDefaults`, reason `CA92.1`: the app's own
+   data). Apple flags uploads that use `UserDefaults` without it.
+2. **Check Open-Meteo's terms.** The free API is for non-commercial use. A
+   free app without ads should be fine, but confirm it before submitting.
+   Alternatives: MeteoSwiss open data, or Apple WeatherKit.
+3. **`privacy.html` on GitHub Pages** (German, also the support page): no
+   account, no tracking, no data collected; settings and progress stay on the
+   device; with a postcode set, the weather request sends rounded coordinates
+   to Open-Meteo, which answers in real time. A contact for support.
+4. **Archive and upload script** (`ios/release.sh`): `xcodegen generate`,
+   `xcodebuild archive` (Release, `generic/platform=iOS`,
+   `-allowProvisioningUpdates` and the API key flags as in `ship.sh`) with a new
+   build number each time, then `-exportArchive` with an `ExportOptions.plist`
+   (`method` `app-store-connect`, `destination` `upload`). Toddler Games still
+   uploads by hand, so write it to work for both.
+5. **Metadata and submit scripts**: copy
+   `~/IT-Projects/toddler-games/scripts/asc-metadata.mjs` and
+   `asc-submit.mjs` (no dependencies; JWT + App Store Connect API) into
+   `ios/scripts/` and adapt them:
+   - `APP_ID` `6846095511`, one locale `de-DE`;
+   - read the key from `~/.appstoreconnect/private_keys/` with the IDs from
+     `ios/.env`. Toddler Games looks for `AuthKey_*.p8` in the working
+     folder, which must never happen in this repo;
+   - Toddler Games' metadata script copies the description from the previous
+     version. Version 1.0 has none, so this one writes the texts itself:
+     name, subtitle, description, keywords, promotional text, support URL and
+     privacy URL.
+   Write the German texts plainly, with no AI-sounding copy, and show them to
+   the user before uploading.
+6. **Screenshots** from the iOS 26.5 simulators: iPhone 6.9" = **iPhone 17 Pro
+   Max**, iPad 13" = **iPad Pro 13-inch (M5)**. Add a UI test like
+   `ScreenTour` that sets up the chosen screens with `-demo YES -at …` (UI
+   tests run Debug builds, so `-open` and `-rain` work too). The iPad
+   simulator runs apps in windows with the system status bar above them: set
+   it to full-screen apps, or at least clean the bar up with `xcrun simctl
+   status_bar <id> override --time 09:41 --batteryLevel 100`. Look at every
+   screenshot before uploading.
+7. **App Store Connect settings**: category Lifestyle (or Education; **not** the Kids
+   category: extra rules on links and data), age rating 4+, App Privacy "Data
+   Not Collected", price free, availability per the countries answer,
+   copyright. Review notes, in English: no login; the settings open by
+   **holding the ⚙️ button for 2 seconds** (on purpose, so kids don't open
+   them); the timer counts back from the leave time.
+8. **Submit** with the submit script, once the build has been processed.
+
+Our phone has the dev build (same bundle ID). Installing the App Store or
+TestFlight build over it may reset the settings: then run the wizard again.
 
 Android: later, as its own native app (Kotlin, Jetpack Compose). Not in scope now.
