@@ -341,16 +341,49 @@
     -webkit-touch-callout: none;
     touch-action: none;
   }
-  .gear::before {
+  /* holding fills a ring around it and turns the cog; a short tap wiggles it
+     and shows the bubble below */
+  .hold-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+  .hold-ring circle { fill: none; stroke-width: 3.5; }
+  .hold-ring .track { stroke: var(--ring-track); }
+  .hold-ring .fill { stroke: var(--ring); stroke-linecap: round; stroke-dasharray: 132; stroke-dashoffset: 132; }
+  .gear.holding .hold-ring .fill { stroke-dashoffset: 0; transition: stroke-dashoffset 2s linear; }
+  .gear .cog { position: relative; display: inline-block; }
+  .gear.holding .cog { transform: rotate(180deg); transition: transform 2s linear; }
+  .gear.nudge .cog { animation: nudge .5s ease; }
+  @keyframes nudge {
+    0%, 100% { transform: rotate(0); }
+    25%      { transform: rotate(-30deg); }
+    75%      { transform: rotate(30deg); }
+  }
+  .gear-tip {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 30;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: #1E2340;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity .2s ease, transform .2s ease;
+    pointer-events: none;
+  }
+  .gear-tip::before {
     content: "";
     position: absolute;
-    inset: 2px;
-    border-radius: 50%;
-    background: var(--ring-track);
-    transform: scale(0);
+    top: -6px;
+    right: 18px;
+    border: 6px solid transparent;
+    border-top: 0;
+    border-bottom-color: #1E2340;
   }
-  .gear.holding::before { transform: scale(1); transition: transform 2s linear; }
-  .gear span { position: relative; }
+  .gear.tip .gear-tip { opacity: 1; transform: none; }
+  @media (hover: hover) { .gear:hover .gear-tip { opacity: 1; transform: none; } }
   .gear:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   .toast {
     position: fixed;
@@ -872,7 +905,8 @@
   .sheet-nav { display: flex; justify-content: flex-end; margin-top: 12px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .gear.holding::before { transition: none; }
+    .gear.holding .hold-ring .fill, .gear.holding .cog { transition: none; }
+    .gear.nudge .cog { animation: none; }
     body[data-phase="late"] { animation: none; }
     body[data-phase="late"] .ring-center { animation: none; }
     .ring-fill { transition: none; }
@@ -892,7 +926,7 @@
     </div>
     <div class="tools">
       <button class="ghost" id="reset" type="button">Neu starten</button>
-      <button class="gear" id="gear" type="button" title="Einstellungen: gedrückt halten" aria-label="Einstellungen (gedrückt halten)"><span aria-hidden="true">⚙️</span></button>
+      <button class="gear" id="gear" type="button" aria-label="Einstellungen (gedrückt halten)"><svg class="hold-ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="track" cx="24" cy="24" r="21"></circle><circle class="fill" cx="24" cy="24" r="21"></circle></svg><span class="cog" aria-hidden="true">⚙️</span><span class="gear-tip" aria-hidden="true">Gedrückt halten</span></button>
     </div>
   </header>
 
@@ -2038,12 +2072,13 @@ function pickEmoji(current, done) {
 }
 
 // ⚙️ opens the settings only when held, so a kid doesn't open them by accident.
-let holdTimer = 0;
+let holdTimer = 0, tipTimer = 0;
 function holdStart(e) {
   if (e.type === "pointerdown" && e.button !== 0) return;
   if (e.type === "keydown" && (e.repeat || (e.key !== "Enter" && e.key !== " "))) return;
   e.preventDefault();
   clearTimeout(holdTimer);
+  el.gear.classList.remove("tip", "nudge");
   el.gear.classList.add("holding");
   holdTimer = setTimeout(() => {
     holdTimer = 0;
@@ -2056,7 +2091,11 @@ function holdEnd() {
   clearTimeout(holdTimer);
   holdTimer = 0;
   el.gear.classList.remove("holding");
-  toast("⚙️ gedrückt halten");
+  // too short: wiggle and point out that it has to be held
+  void el.gear.offsetWidth;
+  el.gear.classList.add("nudge", "tip");
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => el.gear.classList.remove("nudge", "tip"), 2500);
 }
 
 function begin() {

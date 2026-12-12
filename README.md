@@ -36,8 +36,9 @@ A device without settings opens a short wizard (under a minute):
 
 ## Settings
 
-The ⚙️ button in the header: **hold it for 2 seconds** (a short tap only shows
-a hint), so a kid doesn't open it by accident. It has the same parts as the
+The ⚙️ button in the header: **hold it for 2 seconds** (a ring around it
+fills up; a short tap wiggles it and shows a "Gedrückt halten" bubble), so a
+kid doesn't open it by accident. It has the same parts as the
 wizard (Ort, Losgehzeit, Liste Kind, Liste Eltern), plus **Assistent neu
 starten** (the wizard, prefilled with the current settings) and the credits.
 Changes count once you tap **Fertig**; **Abbrechen** (or Escape) drops them.
