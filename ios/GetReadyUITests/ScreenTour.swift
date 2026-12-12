@@ -55,6 +55,11 @@ final class ScreenTour: XCTestCase {
 
 	func testSheetsAndSettings() {
 		launch(["-demo", "YES", "-at", "07:00", "-rain", "2"])
+		app.buttons["Einstellungen"].tap()
+		sleep(1)
+		shot("gear-tip")
+		sleep(3)
+
 		button("los um").tap()
 		sleep(1)
 		shot("leave")

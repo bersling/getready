@@ -35,6 +35,7 @@ struct MorningView: View {
 					Spacer()
 					GearButton(size: 48, phase: model.phase, action: openSettings)
 				}
+				.zIndex(1)   // the gear's "Gedrückt halten" bubble hangs over the row below
 				HStack(alignment: .firstTextBaseline) {
 					LeaveChip(model: model, size: short ? 15 : 17)
 						.fixedSize()
