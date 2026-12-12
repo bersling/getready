@@ -131,8 +131,10 @@ The phone screen (web app since 2026-12-12) is the layout to start from;
 make it feel native rather than copying it pixel by pixel:
 
 - top bar: clock, "los um 07:30" (tap to change today's leave time), weather, ⚙️;
-- the routine as big emoji tiles, current one highlighted, done ones ticked
-  (two rows from 7 items);
+- the routine as a strip of big emoji tiles (never smaller than ~64 pt):
+  swipe it when there are many, it follows the current one; tap ticks, hold
+  lifts a tile to reorder; a line under it shows the whole morning, each item
+  as long as its minutes;
 - the big ring with emoji, task name and time left; hours before the start
   ("1:39:58");
 - a big **Fertig** button at the thumb, "Hoppla" to undo;
