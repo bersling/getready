@@ -434,7 +434,7 @@
   /* ---- phones: the screen belongs to the kid ----
      a top bar, the routine as big emoji tiles, a big ring, a big Fertig
      button at the thumb; the parents' list and "Neu starten" sit in a drawer */
-  .parents-btn, .backdrop, .drawer-only { display: none; }
+  .parents-btn, .backdrop, .drawer-only, .steps { display: none; }
   @media (max-width: 599px) {
     .app {
       row-gap: 12px;
@@ -456,20 +456,38 @@
     #reset, .start-part { display: none; }
     .chip { font-size: 17px; }
 
-    /* the routine: one row of big emoji tiles */
+    /* the routine: a strip of big emoji tiles, edge to edge. Few items fill
+       the width; many keep their size and the strip scrolls sideways, always
+       showing the current one (--n is set by the script) */
     .lists { overflow: visible; padding: 0; margin: 0; }
+    .kids { margin: 0 -16px; }
     .kids h2 { display: none; }
-    /* up to 6 tiles in one row, more in two (--cols is set by the script) */
     .kids .list {
-      display: grid;
-      grid-template-columns: repeat(var(--cols, 5), minmax(0, var(--tile, 78px)));
-      justify-content: center;
-      gap: 8px;
-      padding-top: 4px;
+      --gap: 10px;
+      --tile: clamp(64px, calc((100vw - 32px - (var(--n, 5) - 1) * var(--gap)) / var(--n, 5)), 84px);
+      display: flex;
+      flex-direction: row;
+      gap: var(--gap);
+      padding: 6px 16px 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: 16px;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+      mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
     }
+    .kids .list::-webkit-scrollbar { display: none; }
+    .kids li { flex: 0 0 var(--tile); scroll-snap-align: start; }
+    .kids li:first-child { margin-left: auto; }
+    .kids li:last-child { margin-right: auto; }
     .kids .item {
       width: 100%;
       aspect-ratio: 1;
+      touch-action: pan-x; /* swipe the strip; hold a tile to drag it */
+      -webkit-user-select: none;
+      user-select: none;
       padding: 0;
       border-width: 3px;
       border-radius: 24%;
@@ -480,10 +498,23 @@
     }
     .kids .label { display: none; }
     .kids .emo { font-size: 60cqi; }
-    .kids .item.current { transform: scale(1.08); box-shadow: 0 6px 16px rgba(43, 91, 215, .28); }
-    .kids .item.ticked .emo { opacity: .4; }
-    .kids .box { position: absolute; right: -6px; bottom: -6px; width: 26px; height: 26px; font-size: 15px; border-width: 0; }
+    .kids .item.current { border-color: var(--ring); box-shadow: 0 3px 10px rgba(43, 91, 215, .3); }
+    .kids .item.ticked { background: rgba(255, 255, 255, .5); }
+    .kids .item.ticked .emo { opacity: .35; }
+    .kids .box {
+      position: absolute; right: 5px; bottom: 5px;
+      width: 24%; height: 24%; min-width: 18px; min-height: 18px;
+      font-size: 13px; border-width: 0;
+    }
     .kids .item:not(.ticked) .box { display: none; }
+    .kids .item.lifted { transform: scale(1.12); box-shadow: 0 10px 24px rgba(30, 35, 64, .3); z-index: 2; }
+
+    /* the whole morning as one line under the strip, each item as long as its minutes */
+    .steps { display: flex; gap: 3px; height: 6px; margin: 4px 16px 0; }
+    .steps i { flex: 1 1 0; min-width: 3px; border-radius: 3px; background: var(--ring-track); }
+    .steps i.past { background: var(--go); }
+    .steps i.now { background: linear-gradient(to right, var(--ring) calc(var(--p, 0) * 100%), var(--ring-track) 0); }
+    .steps:not(:has(i:nth-child(2))) { display: none; }
 
     /* the ring takes the room that's left */
     .stage { gap: 2px; }
@@ -581,7 +612,7 @@
     .app { row-gap: 8px; }
     .clock { font-size: 30px; }
     .chip { font-size: 15px; }
-    .kids .list { grid-template-columns: repeat(var(--cols, 5), minmax(0, min(var(--tile, 78px), 56px))); gap: 6px; }
+    .kids .list { --gap: 8px; --tile: clamp(56px, calc((100vw - 32px - (var(--n, 5) - 1) * var(--gap)) / var(--n, 5)), 66px); }
     .ring-wrap { width: min(86cqi, 54cqh, 380px); }
     .done { font-size: 28px; padding: 13px 24px; }
     #undo, .parents-btn { font-size: 15px; }
@@ -934,6 +965,7 @@
     <section class="kids">
       <h2>Meine Liste</h2>
       <ol class="list" id="kidList"></ol>
+      <div class="steps" id="steps" aria-hidden="true"></div>
     </section>
     <section class="parents">
       <h2>Eltern</h2>
@@ -1256,7 +1288,7 @@ const el = {
   task: $("task"), timer: $("timer"), hint: $("hint"), done: $("done"), undo: $("undo"),
   buddy: $("buddy"), bye: $("bye"), reset: $("reset"), start: $("start"), finish: $("finish"), sticker: $("sticker"),
   startAt: $("startAt"), leaveAt: $("leaveAt"), leaveText: $("leaveText"), shiftChip: $("shiftChip"), gear: $("gear"), setup: $("setup"), toast: $("toast"),
-  parentsBtn: $("parentsBtn"), parentsCount: $("parentsCount"), reset2: $("reset2"), backdrop: $("backdrop"),
+  steps: $("steps"), parentsBtn: $("parentsBtn"), parentsCount: $("parentsCount"), reset2: $("reset2"), backdrop: $("backdrop"),
 };
 const CIRC = 2 * Math.PI * 120;
 // Small element builder: h("button", { class: "x", onclick: fn }, "text", child)
@@ -1301,17 +1333,35 @@ function buildList(listEl, items, onToggle) {
   });
 }
 let kidItems = [];
+const phone = matchMedia("(max-width: 599px)");
+let stripAt = null;
 function buildKids() {
   kidItems = buildList(el.kidList, order, i => {
     if (dragJustEnded) return;
     isDone(order[i]) ? unmark(order[i]) : markDone(order[i]);
   });
-  kidItems.forEach(b => sortable({ list: el.kidList, li: b.parentElement, grip: b, mover: b, onDrop: dropKids }));
-  // phones: one row of tiles up to 6, two rows for more
-  const n = order.length;
-  el.kidList.style.setProperty("--cols", n <= 6 ? n : Math.ceil(n / 2));
-  el.kidList.style.setProperty("--tile", n <= 6 ? "78px" : "70px");
+  kidItems.forEach(b => sortable({ list: el.kidList, li: b.parentElement, grip: b, mover: b, onDrop: dropKids, scroller: el.kidList, axis: "x" }));
+  el.kidList.style.setProperty("--n", order.length);
+  el.steps.replaceChildren(...order.map(t => {
+    const seg = document.createElement("i");
+    seg.style.flexGrow = t.min;
+    return seg;
+  }));
+  stripAt = null;
 }
+// Phones: keep the current tile in view, with the one before it showing.
+// Only when the current item changes, so a kid can swipe ahead to look.
+function followStrip(cur) {
+  if (cur === stripAt || !phone.matches) return;
+  const smooth = stripAt !== null;
+  stripAt = cur;
+  const L = el.kidList, b = kidItems[cur === -1 ? kidItems.length - 1 : cur];
+  if (!b) return;
+  const li = b.parentElement, prev = li.previousElementSibling;
+  const left = L.scrollLeft + (prev || li).getBoundingClientRect().left - L.getBoundingClientRect().left - 16;
+  L.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "instant" });
+}
+phone.addEventListener("change", () => { stripAt = null; renderLists(); });
 // A new order for today's items: they take the slots today's items had in the
 // full list (items for other weekdays stay where they are).
 function dropKids(ids) {
@@ -1364,7 +1414,11 @@ function renderLists() {
     b.classList.toggle("ticked", isDone(order[i]));
     b.classList.toggle("current", i === cur);
     b.setAttribute("aria-pressed", isDone(order[i]));
+    const seg = el.steps.children[i];
+    seg.classList.toggle("past", isDone(order[i]));
+    seg.classList.toggle("now", i === cur);
   });
+  followStrip(cur);
   parentItems.forEach(b => {
     const done = Boolean(parentsDone[b.parentElement.dataset.id]);
     b.classList.toggle("ticked", done);
@@ -1472,6 +1526,7 @@ function tick() {
   el.emoji.textContent = cur.emoji;
   el.task.textContent = cur.name;
   el.ringFill.style.strokeDashoffset = CIRC * (1 - Math.min(1, Math.max(0, frac)));
+  el.steps.style.setProperty("--p", 1 - Math.min(1, Math.max(0, frac)));
   el.undo.style.visibility = Object.values(doneAt).some(Boolean) || Object.values(parentsDone).some(Boolean) ? "visible" : "hidden";
 
   // sounds on transitions (not while the settings are open)
@@ -1589,9 +1644,9 @@ function setLeave(v) {
 // ---- drag and drop to reorder (mouse and touch) ----
 // Press `grip` and move more than a few pixels to pick up `li`; `mover` follows
 // the pointer and `onDrop` gets the list's new order of ids. A tap stays a tap.
-const DRAG_PX = 8;
+const DRAG_PX = 8, LIFT_MS = 350;
 let dragJustEnded = false;
-function sortable({ list, li, grip, mover, onDrop, vertical = false, scroller = null }) {
+function sortable({ list, li, grip, mover, onDrop, vertical = false, scroller = null, axis = "y" }) {
   let down = null, dragging = false, last = null, raf = 0;
   const place = e => {
     // move our <li> in front of / behind whichever sibling the pointer is over
@@ -1612,9 +1667,15 @@ function sortable({ list, li, grip, mover, onDrop, vertical = false, scroller = 
   // keep scrolling while the pointer rests near the top or bottom edge
   const edge = () => {
     if (!dragging) return;
-    const y = last.clientY, zone = 70;
-    const v = y < zone ? -(zone - y) / 4 : y > innerHeight - zone ? (y - innerHeight + zone) / 4 : 0;
-    if (v) { scroller.scrollTop += v; place(last); }
+    if (axis === "x") {
+      const r = scroller.getBoundingClientRect(), x = last.clientX, zone = 50;
+      const v = x < r.left + zone ? -(r.left + zone - x) / 4 : x > r.right - zone ? (x - r.right + zone) / 4 : 0;
+      if (v && scroller.scrollWidth > scroller.clientWidth) { scroller.scrollLeft += v; place(last); }
+    } else {
+      const y = last.clientY, zone = 70;
+      const v = y < zone ? -(zone - y) / 4 : y > innerHeight - zone ? (y - innerHeight + zone) / 4 : 0;
+      if (v) { scroller.scrollTop += v; place(last); }
+    }
     raf = requestAnimationFrame(edge);
   };
   // Follow the pointer on window: moving the <li> in the DOM can drop the
@@ -1622,6 +1683,11 @@ function sortable({ list, li, grip, mover, onDrop, vertical = false, scroller = 
   const move = e => {
     if (!down || e.pointerId !== down.id) return;
     last = e;
+    if (!down.held) {
+      // moved before the hold was up: it's a swipe, not a drag
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) >= DRAG_PX) end(e, true);
+      return;
+    }
     if (!dragging) {
       if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < DRAG_PX) return;
       dragging = true;
@@ -1630,24 +1696,40 @@ function sortable({ list, li, grip, mover, onDrop, vertical = false, scroller = 
     }
     place(e);
   };
-  const end = e => {
+  const end = (e, swipe = false) => {
     if (!down || e.pointerId !== down.id) return;
+    const lifted = down.lifted;
+    clearTimeout(down.timer);
     down = null;
+    mover.classList.remove("lifted");
     removeEventListener("pointermove", move);
     removeEventListener("pointerup", end);
     removeEventListener("pointercancel", end);
+    if (swipe || (!dragging && !lifted)) return;
+    // swallow the click that follows the drop (or the long press)
+    dragJustEnded = true;
+    setTimeout(() => { dragJustEnded = false; }, 0);
     if (!dragging) return;
     dragging = false;
     cancelAnimationFrame(raf);
-    // swallow the click that follows the drop
-    dragJustEnded = true;
-    setTimeout(() => { dragJustEnded = false; }, 0);
     onDrop([...list.children].map(o => o.dataset.id));
   };
+  // once lifted, the finger drags the tile instead of scrolling
+  grip.addEventListener("touchmove", e => { if (down && down.held) e.preventDefault(); }, { passive: false });
   grip.addEventListener("pointerdown", e => {
     if (e.button !== 0 || down) return;
     const r = li.getBoundingClientRect();
     down = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top };
+    // a finger on the phone strip has to hold the tile first, so it can still swipe
+    down.held = !(axis === "x" && e.pointerType === "touch" && phone.matches);
+    if (!down.held) {
+      down.timer = setTimeout(() => {
+        if (!down) return;
+        down.held = down.lifted = true;
+        mover.classList.add("lifted");
+        navigator.vibrate?.(15);
+      }, LIFT_MS);
+    }
     addEventListener("pointermove", move);
     addEventListener("pointerup", end);
     addEventListener("pointercancel", end);
