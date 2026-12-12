@@ -1,0 +1,65 @@
+# xcodegen spec; the .xcodeproj and Info.plist are generated from it (ship.sh runs xcodegen).
+name: GetReady
+options:
+  bundleIdPrefix: com.bersling
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: de
+settings:
+  base:
+    DEVELOPMENT_TEAM: MTV8K47N4D
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+targets:
+  GetReady:
+    type: application
+    platform: iOS
+    sources: [GetReady]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bersling.getready
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.lifestyle
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: GetReady!
+        CFBundleDevelopmentRegion: de
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchSun
+        UIStatusBarHidden: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+  # UI tests: a smoke test of the main flows, and the App Store screenshots.
+  #   xcodebuild test -project GetReady.xcodeproj -scheme GetReady -destination 'platform=iOS Simulator,name=iPhone 15 Pro'
+  # Screenshots land in $TEST_RUNNER_SHOTS if set.
+  GetReadyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [GetReadyUITests]
+    dependencies:
+      - target: GetReady
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bersling.getready.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  GetReady:
+    build:
+      targets:
+        GetReady: all
+        GetReadyUITests: [test]
+    test:
+      targets: [GetReadyUITests]

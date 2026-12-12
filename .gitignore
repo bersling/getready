@@ -1,2 +1,9 @@
 personal-link.txt
 personal.js
+.DS_Store
+# iOS app: generated or private
+ios/build/
+ios/*.xcodeproj/
+ios/Info.plist
+ios/.env
+*.p8

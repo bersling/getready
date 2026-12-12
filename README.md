@@ -8,6 +8,10 @@ Each family sets up its own routine on the device: where they live (for the
 weather), when they have to leave, and what the kid and the parents do in the
 morning. Live at <https://bersling.github.io/getready/>.
 
+There are two apps: the **web app** (`index.html`, GitHub Pages) and a
+separate **native iOS app** in SwiftUI (`ios/`, see [iOS app](#ios-app)). The
+web app is the spec for both: behaviour, texts and data model.
+
 ## Run it
 
 Open `index.html` in a browser. No build, no server needed. On a tablet or
@@ -149,7 +153,7 @@ keys are removed after that.
 
 ## Postcodes
 
-`plz.js` maps every Swiss (and Liechtenstein) postcode to its place and
+`plz.js` (and `ios/GetReady/Resources/plz.json` for the iOS app) maps every Swiss (and Liechtenstein) postcode to its place and
 coordinates (2 decimals, about 1 km: plenty for a forecast). It's loaded only
 when the place is edited, works offline, and the PLZ never leaves the device;
 only the weather request sends the coordinates. It's generated from
@@ -157,7 +161,7 @@ swisstopo's open "Amtliches Ortschaftenverzeichnis" (© swisstopo), which they
 also publish in WGS84, so no coordinate conversion is needed:
 
 ```
-node tools/build-plz.mjs    # needs curl and unzip; rewrites plz.js
+node tools/build-plz.mjs    # needs curl and unzip; rewrites plz.js and plz.json
 ```
 
 ## Our own version (`personal.js`)
@@ -192,3 +196,78 @@ index.html?at=07:26:30         # seconds work too
 
 Practice runs keep their progress separately from the real morning (the
 settings and sticker counter are shared).
+
+## iOS app
+
+`ios/` holds a native SwiftUI app (iOS 17+, iPhone and iPad, no packages):
+the same wizard, settings, timer, lists, weekdays, leave time per day,
+weather and rain gear, stickers and sounds as the web app. Bundle ID
+`com.bersling.getready`, display name **GetReady!**. It's generic: no
+`personal.js`, no buddy chip, no swim dates.
+
+What's different from the web app, because it's native:
+
+- No "Guten Morgen" tap screen: sound needs no unlock, so it opens straight
+  on the timer (the launch screen shows the sun).
+- The screen stays on while the app is open, and the sounds play even with
+  the silent switch on (audio session `playback`, mixed with other apps).
+- Phones: the parents' list is a sheet (`.sheet` with detents) behind
+  **👪 Eltern**, with **Neu starten** in it. iPads and phones in landscape show
+  both lists on the side (from 600 pt wide), like the web app.
+- Hold a tile (or a row on the side) to lift it and drag it onto another one to
+  reorder. Taps tick, with a haptic.
+- Lists in the wizard and settings: tap a row to edit it (emoji, name,
+  minutes, weekdays), swipe to remove, **Bearbeiten** to reorder. Suggestions
+  and "Eigene Sache" below.
+- Data: the same keys and JSON as the web app, in `UserDefaults`
+  (`getready:settings`, `getready:YYYY-MM-DD`, ...). Earlier days' progress
+  and stickers are deleted.
+
+Build and install on our iPhone (signing with the App Store Connect API key).
+`ios/.env` (git-ignored) holds `APPSTORECONNECT_KEY_ID`,
+`APPSTORECONNECT_ISSUER_ID` and `IPHONE_UDID`; the `.p8` stays in
+`~/.appstoreconnect/private_keys/`:
+
+```
+ios/ship.sh            # build (Release) and install on the iPhone 15 Pro
+ios/ship.sh --build    # only build and sign
+ios/ship.sh <udid>     # another paired device
+```
+
+`ship.sh` runs `xcodegen`: the `.xcodeproj` and `Info.plist` are generated from
+`ios/project.yml` and not committed. Install goes through `pymobiledevice3`
+(see `~/IT-Projects/babymonitor/README.md` for pairing a new device). The icon
+and launch sun are drawn by `ios/make-icon.swift` (`cd ios && swift make-icon.swift`).
+
+Practice runs and screenshots use launch arguments instead of `?at=`:
+
+```
+-at 07:12        pretend it is 07:12 (progress kept apart from the real morning)
+-speed 20        20x faster
+-demo YES        the default routine with Zürich's weather, not stored
+-open settings   Debug builds: open settings | wizard | parents | finish
+-reset YES       Debug builds: forget today's progress first
+```
+
+UI tests (`ios/GetReadyUITests`) walk through the morning, the ⚙️ hold, the
+settings, the wizard and the wide layouts. With `TEST_RUNNER_SHOTS=<dir>` they
+also save screenshots there:
+
+```
+cd ios && xcodegen generate && xcodebuild test -project GetReady.xcodeproj \
+  -scheme GetReady -destination 'platform=iOS Simulator,name=iPhone 15 Pro'
+```
+
+```
+ios/
+  project.yml                  xcodegen spec (target, Info.plist keys, UI tests)
+  GetReady/App/                entry, root view (wizard, settings, launch arguments)
+  GetReady/Model/Settings.swift   settings, catalogs, normalize, "HH:MM" helpers
+  GetReady/Model/Morning.swift    the day: clock, progress, timing, actions
+  GetReady/Model/Weather.swift    Open-Meteo, rain rules, postcodes
+  GetReady/Model/Sound.swift      the four sounds, synthesised
+  GetReady/Views/              timer screen: top bar, strip, ring, lists, sheets
+  GetReady/Setup/              wizard, settings, list and item editor
+  GetReady/Resources/plz.json  postcodes (tools/build-plz.mjs)
+  GetReadyUITests/             UI tests and screenshots
+```

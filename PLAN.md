@@ -8,8 +8,9 @@ Store metadata and submission get scripted over the App Store Connect API, as
 in Toddler Games (`~/IT-Projects/toddler-games`).
 
 Written 2026-12-11. Status: **Phase 1 done** (2026-12-11; phone layout
-redone 2026-12-12), **Phase 2 next**. Work
-through the phases in order; each one ships on its own.
+redone 2026-12-12), **Phase 2 built** (2026-12-12, installed on our iPhone; a
+real morning with it still to run), **Phase 3 next**. Work through the phases
+in order; each one ships on its own.
 
 ## Decisions already made
 
@@ -126,7 +127,16 @@ The web version and the app never load `personal.js`, so they stay generic.
 - Everything in the wizard can be changed later in the settings.
 - README documents the wizard, settings and data model.
 
-## Phase 2: native iOS app (SwiftUI)
+## Phase 2: native iOS app (SwiftUI) — built
+
+Built 2026-12-12 as planned; the README ("iOS app") documents the result.
+Differences from the plan below: no "Guten Morgen" tap screen (sound needs no
+unlock natively); list items are edited on their own page (tap a row), with
+swipe to remove and **Bearbeiten** to reorder; a `-demo` launch argument shows
+the default routine for screenshots; UI tests in `ios/GetReadyUITests` save
+screenshots, ready for Phase 3. On iPadOS 26 the simulator runs apps in
+windows, where the system status bar stays above the app; full screen hides it.
+Still open: run a real morning with it on our phone.
 
 Goal: the best possible UX on the phone, so full native Swift/SwiftUI
 (confirmed 2026-12-12). Same stack and setup as `~/IT-Projects/babymonitor`:
