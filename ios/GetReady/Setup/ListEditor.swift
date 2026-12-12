@@ -32,12 +32,21 @@ struct ListEditor<Header: View>: View {
 			Section { header }
 				.listRowBackground(Color.clear)
 				.listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
-			if timed && !items.isEmpty {
+			if timed, let sum = HM.summary(draft, weekday: weekday) {
 				Section {
-					Text(HM.summary(draft, weekday: weekday))
-						.font(.rounded(18, .semibold))
-						.monospacedDigit()
-						.foregroundStyle(Theme.ink)
+					VStack(alignment: .leading, spacing: 2) {
+						if sum.today { Text("Heute").font(.rounded(14, .semibold)).foregroundStyle(Theme.ink.opacity(0.62)) }
+						HStack(alignment: .firstTextBaseline) {
+							Text("Start um \(sum.start) · los um \(sum.leave)")
+								.font(.rounded(18, .semibold))
+								.lineLimit(1)
+								.minimumScaleFactor(0.75)
+							Spacer(minLength: 8)
+							Text("\(sum.minutes) min").font(.rounded(16)).foregroundStyle(Theme.ink.opacity(0.62)).fixedSize()
+						}
+					}
+					.monospacedDigit()
+					.foregroundStyle(Theme.ink)
 				}
 			}
 			if !items.isEmpty {
@@ -68,7 +77,7 @@ struct ListEditor<Header: View>: View {
 							HStack(spacing: 12) {
 								Image(systemName: "plus.circle.fill").font(.system(size: 22)).foregroundStyle(Theme.go)
 								Text(t.emoji).font(.system(size: 24))
-								Text(t.name).font(.rounded(17)).foregroundStyle(Theme.ink)
+								Text(t.name).font(.rounded(17)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.75)
 								Spacer()
 								if let m = t.min { Text("\(m) min").font(.rounded(15)).foregroundStyle(Theme.ink.opacity(0.62)) }
 							}
@@ -91,8 +100,7 @@ struct ListEditor<Header: View>: View {
 						.submitLabel(.done)
 						.onSubmit(addOwn)
 					Button("Hinzufügen", action: addOwn)
-						.buttonStyle(.borderedProminent)
-						.tint(Theme.go)
+						.buttonStyle(PillStyle(small: true))
 						.disabled(ownName.trimmingCharacters(in: .whitespaces).isEmpty)
 				}
 			}
@@ -135,7 +143,7 @@ struct EditorRow: View {
 		HStack(spacing: 12) {
 			Text(item.emoji).font(.system(size: 28))
 			VStack(alignment: .leading, spacing: 2) {
-				Text(item.name).font(.rounded(18, .semibold)).foregroundStyle(Theme.ink)
+				Text(item.name).font(.rounded(18, .semibold)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.75)
 				Text(timed ? "\(item.minutes) min · \(HM.daysLabel(item.days))" : HM.daysLabel(item.days))
 					.font(.rounded(14))
 					.monospacedDigit()

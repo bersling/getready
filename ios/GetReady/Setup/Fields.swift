@@ -88,19 +88,14 @@ struct EmojiPicker: View {
 						.buttonStyle(.plain)
 					}
 				}
-				HStack(spacing: 10) {
-					TextField("🙂", text: $own)
-						.font(.system(size: 30))
-						.multilineTextAlignment(.center)
-						.frame(width: 80)
-						.padding(.vertical, 6)
+				HStack(spacing: 12) {
+					EmojiField(emoji: $own) { pick(own) }
+						.frame(width: 64, height: 56)
 						.background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-						.onSubmit { pick(firstEmoji) }
 						.accessibilityLabel("Eigenes Emoji")
-					Button("Übernehmen") { pick(firstEmoji) }
-						.buttonStyle(.borderedProminent)
-						.tint(Theme.go)
-						.disabled(firstEmoji.isEmpty)
+					Button("Übernehmen") { pick(own) }
+						.buttonStyle(PillStyle(small: true))
+						.disabled(own.isEmpty)
 					Spacer()
 				}
 				.padding(.top, 16)
@@ -114,13 +109,71 @@ struct EmojiPicker: View {
 		.presentationDetents([.medium, .large])
 	}
 
-	private var firstEmoji: String {
-		own.trimmingCharacters(in: .whitespaces).first.map(String.init) ?? ""
-	}
-
 	private func pick(_ e: String) {
 		guard !e.isEmpty else { return }
 		choose(e)
 		dismiss()
+	}
+}
+
+extension Character {
+	// Emoji only: not digits, # or * (which are emoji too, as keycap bases).
+	var isEmoji: Bool {
+		guard let first = unicodeScalars.first else { return false }
+		return first.properties.isEmojiPresentation || (first.properties.isEmoji && (unicodeScalars.count > 1 || first.value > 0x238C))
+	}
+}
+
+// One emoji, typed on the keyboard. Opens straight on the emoji keyboard; a new
+// emoji replaces the one there, anything else is ignored.
+struct EmojiField: UIViewRepresentable {
+	@Binding var emoji: String
+	let submit: () -> Void
+
+	final class Field: UITextField {
+		override var textInputMode: UITextInputMode? {
+			UITextInputMode.activeInputModes.first { $0.primaryLanguage == "emoji" } ?? super.textInputMode
+		}
+	}
+
+	final class Coordinator: NSObject, UITextFieldDelegate {
+		var parent: EmojiField
+		init(_ parent: EmojiField) { self.parent = parent }
+
+		func textField(_ f: UITextField, shouldChangeCharactersIn range: NSRange, replacementString s: String) -> Bool {
+			if s.isEmpty {   // backspace
+				f.text = ""
+				parent.emoji = ""
+			} else if let e = s.last(where: \.isEmoji) {
+				f.text = String(e)
+				parent.emoji = String(e)
+			}
+			return false
+		}
+
+		func textFieldShouldReturn(_ f: UITextField) -> Bool {
+			parent.submit()
+			return false
+		}
+	}
+
+	func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+	func makeUIView(context: Context) -> Field {
+		let f = Field()
+		f.font = .systemFont(ofSize: 34)
+		f.textAlignment = .center
+		f.placeholder = "🙂"
+		f.tintColor = .clear   // no caret: it's one emoji, not text
+		f.returnKeyType = .done
+		f.delegate = context.coordinator
+		f.setContentHuggingPriority(.defaultLow, for: .horizontal)
+		f.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+		return f
+	}
+
+	func updateUIView(_ f: Field, context: Context) {
+		context.coordinator.parent = self
+		if f.text != emoji { f.text = emoji }
 	}
 }

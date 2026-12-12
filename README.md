@@ -218,7 +218,8 @@ What's different from the web app, because it's native:
   reorder. Taps tick, with a haptic.
 - Lists in the wizard and settings: tap a row to edit it (emoji, name,
   minutes, weekdays), swipe to remove, **Bearbeiten** to reorder. Suggestions
-  and "Eigene Sache" below.
+  and "Eigene Sache" below. An own emoji: the field opens on the emoji
+  keyboard and holds one emoji (a new one replaces it, letters are ignored).
 - Data: the same keys and JSON as the web app, in `UserDefaults`
   (`getready:settings`, `getready:YYYY-MM-DD`, ...). Earlier days' progress
   and stickers are deleted.
@@ -247,15 +248,20 @@ Practice runs and screenshots use launch arguments instead of `?at=`:
 -demo YES        the default routine with Zürich's weather, not stored
 -open settings   Debug builds: open settings | wizard | parents | finish
 -reset YES       Debug builds: forget today's progress first
+-rain 3          Debug builds: pretend 3 drops of rain from 10:00
 ```
 
-UI tests (`ios/GetReadyUITests`) walk through the morning, the ⚙️ hold, the
-settings, the wizard and the wide layouts. With `TEST_RUNNER_SHOTS=<dir>` they
-also save screenshots there:
+UI tests (`ios/GetReadyUITests`): `FlowTests` walk through the morning, the
+⚙️ hold, the settings, the wizard and the wide layouts; `ScreenTour` visits
+every screen (all timer states, rain, sheets, settings, list and emoji
+editors, every wizard step). With `TEST_RUNNER_SHOTS=<dir>` both save
+screenshots there. Look at all of them before shipping a UI change, on the
+newest iOS simulator (the look changes between iOS versions) and on a small
+phone (iPhone SE):
 
 ```
 cd ios && xcodegen generate && xcodebuild test -project GetReady.xcodeproj \
-  -scheme GetReady -destination 'platform=iOS Simulator,name=iPhone 15 Pro'
+  -scheme GetReady -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5'
 ```
 
 ```

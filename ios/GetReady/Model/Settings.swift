@@ -203,11 +203,13 @@ enum HM {
 		return parts.joined(separator: ", ")
 	}
 
-	// "Start um 06:56 · los um 07:30 · 34 min" for a kids' list being edited.
-	static func summary(_ s: Settings, weekday: Int) -> String {
-		guard !s.kids.isEmpty else { return "" }
+	// For a kids' list being edited: "Start um 06:56 · los um 07:30" and "34 min";
+	// `today` when some items only count on some weekdays.
+	struct Summary { let today: Bool; let start: String; let leave: String; let minutes: Int }
+
+	static func summary(_ s: Settings, weekday: Int) -> Summary? {
+		guard !s.kids.isEmpty else { return nil }
 		let mins = s.kids.filter { $0.on(weekday) }.reduce(0) { $0 + $1.minutes }
-		let pre = s.kids.contains { $0.days != nil } ? "Heute: " : ""
-		return "\(pre)Start um \(text(minutes(s.leave) - mins)) · los um \(s.leave) · \(mins)\u{00a0}min"
+		return Summary(today: s.kids.contains { $0.days != nil }, start: text(minutes(s.leave) - mins), leave: s.leave, minutes: mins)
 	}
 }

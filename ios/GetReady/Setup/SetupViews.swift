@@ -8,6 +8,7 @@ struct WizardView: View {
 	let save: (Settings) -> Void
 	let cancel: () -> Void
 	@State private var step = 0
+	@State private var forward = true
 
 	private static let titles = [
 		"Willkommen bei GetReady!", "Postleitzahl", "Wann müsst ihr los?",
@@ -26,27 +27,30 @@ struct WizardView: View {
 					.accessibilityElement()
 					.accessibilityLabel("Schritt \(step + 1) von \(Self.titles.count)")
 					Spacer()
-					if canClose { Button("Abbrechen", action: cancel).font(.rounded(17)).foregroundStyle(Theme.ink.opacity(0.62)) }
+					if step == Self.titles.count - 1 {
+						Button("Überspringen") { draft.parents = []; save(draft) }
+							.font(.rounded(17)).foregroundStyle(Theme.ink.opacity(0.62)).lineLimit(1)
+					}
+					if canClose {
+						Button("Abbrechen", action: cancel).font(.rounded(17)).foregroundStyle(Theme.ink.opacity(0.62)).lineLimit(1)
+							.padding(.leading, 12)
+					}
 				}
 				.frame(minHeight: 44)
 				.padding(.horizontal, 20)
 
 				page
 					.frame(maxWidth: .infinity, maxHeight: .infinity)
+					.clipped()
 					.id(step)
-					.transition(.opacity)
+					.transition(.push(from: forward ? .trailing : .leading))
 
 				HStack(spacing: 10) {
 					if step > 0 {
-						Button("Zurück") { withAnimation { step -= 1 } }
+						Button("Zurück") { forward = false; withAnimation(.snappy) { step -= 1 } }
 							.buttonStyle(PillStyle(soft: true))
 					}
-					Spacer()
-					if step == Self.titles.count - 1 {
-						Button("Überspringen") { draft.parents = []; save(draft) }
-							.font(.rounded(17))
-							.foregroundStyle(Theme.ink.opacity(0.62))
-					}
+					Spacer(minLength: 12)
 					Button(nextLabel, action: next)
 						.buttonStyle(PillStyle())
 						.disabled(step == 3 && draft.kids.isEmpty)
@@ -54,6 +58,7 @@ struct WizardView: View {
 				.padding(.horizontal, 20)
 				.padding(.top, 12)
 				.padding(.bottom, 16)
+				.animation(nil, value: step)   // the page slides, the buttons just switch
 			}
 			.frame(maxWidth: 640)
 			.frame(maxWidth: .infinity)
@@ -115,23 +120,29 @@ struct WizardView: View {
 	}
 
 	private func next() {
-		if step == Self.titles.count - 1 { save(draft) } else { withAnimation { step += 1 } }
+		if step == Self.titles.count - 1 { save(draft) } else { forward = true; withAnimation(.snappy) { step += 1 } }
 	}
 }
 
+// Our buttons: green with white text (soft: white with ink), never wrapping.
 struct PillStyle: ButtonStyle {
 	var soft = false
+	var small = false
 	@Environment(\.isEnabled) private var enabled
 
 	func makeBody(configuration: Configuration) -> some View {
 		configuration.label
-			.font(.rounded(20, soft ? .semibold : .bold))
-			.foregroundStyle(soft ? Theme.ink : .white)
-			.padding(.horizontal, 28)
-			.padding(.vertical, 14)
-			.background(soft ? Theme.card : Theme.go, in: Capsule())
-			.opacity(enabled ? 1 : 0.35)
-			.scaleEffect(configuration.isPressed ? 0.97 : 1)
+			.font(.rounded(small ? 17 : 20, soft ? .semibold : .bold))
+			.lineLimit(1)
+			.fixedSize()
+			.contentTransition(.identity)   // a new label replaces the old one, no cross-fade
+			.foregroundStyle(!enabled ? Theme.ink.opacity(0.35) : soft ? Theme.ink : .white)
+			.padding(.horizontal, small ? 16 : 26)
+			.padding(.vertical, small ? 9 : 14)
+			.background(!enabled ? Theme.ink.opacity(0.08) : soft ? Theme.card : Theme.go, in: Capsule())
+			.contentShape(Capsule())
+			.scaleEffect(configuration.isPressed ? 0.96 : 1)
+			.animation(.easeOut(duration: 0.12), value: configuration.isPressed)
 	}
 }
 

@@ -37,6 +37,8 @@ struct MorningView: View {
 				}
 				HStack(alignment: .firstTextBaseline) {
 					LeaveChip(model: model, size: short ? 15 : 17)
+						.fixedSize()
+						.layoutPriority(1)
 					Spacer(minLength: 8)
 					WeatherChip(report: model.weather, now: model.now, size: short ? 15 : 17, color: Theme.soft(model.phase))
 						.multilineTextAlignment(.trailing)
@@ -117,7 +119,8 @@ struct StageView: View {
 					.padding(.top, 4)
 				if !s.timer.isEmpty {
 					Text(s.timer)
-						.font(.rounded(s.words ? title : s.long ? big * 0.7 : big, .bold))
+						.font(.rounded(s.words ? title * 0.8 : s.long ? big * 0.7 : big, s.words ? .semibold : .bold))
+						.foregroundStyle(s.words ? Theme.soft(model.phase) : Theme.ink)
 						.monospacedDigit()
 						.lineLimit(1)
 						.minimumScaleFactor(0.5)

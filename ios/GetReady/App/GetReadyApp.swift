@@ -10,6 +10,7 @@ import SwiftUI
 //   -demo YES          the default routine with Zürich's weather, not stored
 //   -open settings     Debug builds: open settings | wizard | parents | finish
 //   -reset YES         Debug builds: forget today's progress first (UI tests)
+//   -rain 3            Debug builds: pretend 3 drops of rain from 10:00
 @main
 struct GetReadyApp: App {
 	@State private var model = Morning()

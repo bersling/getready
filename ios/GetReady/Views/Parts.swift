@@ -73,17 +73,20 @@ struct WeatherChip: View {
 				let c = Calendar.current.dateComponents([.hour, .minute], from: now)
 				let soon = r.startMin <= (c.hour ?? 0) * 60 + (c.minute ?? 0)
 				HStack(spacing: 4) {
-					HStack(spacing: -size * 0.12) {
+					HStack(spacing: -size * 0.3) {
 						ForEach(0..<5, id: \.self) { i in
-							Text(r.snow ? "❄️" : "💧").grayscale(i < r.drops ? 0 : 1).opacity(i < r.drops ? 1 : 0.3)
+							Text(r.snow ? "❄️" : "💧").font(.system(size: size * 0.8))
+								.grayscale(i < r.drops ? 0 : 1).opacity(i < r.drops ? 1 : 0.3)
 						}
 					}
 					Text("\(w.temp)° · \(r.snow ? "Schnee" : "Regen")\(soon ? "" : " ab \(HM.text(r.startMin))")")
 				}
 				.font(.rounded(size))
+				.lineLimit(1)
+				.minimumScaleFactor(0.7)
 				.foregroundStyle(color)
 			} else {
-				Text("☀️ \(w.temp)°").font(.rounded(size)).foregroundStyle(color)
+				Text("☀️ \(w.temp)°").font(.rounded(size)).lineLimit(1).foregroundStyle(color)
 			}
 		}
 	}
@@ -344,12 +347,14 @@ struct ItemRow: View {
 			VStack(alignment: .leading, spacing: 1) {
 				Text(item.name)
 					.font(.rounded(big ? 19 : 16, .semibold))
+					.lineLimit(2)
+					.minimumScaleFactor(0.8)
 					.strikethrough(done, color: Theme.ink)
 					.opacity(done ? 0.55 : 1)
 				if let m = item.min {
 					Text("\(m) min").font(.rounded(13)).foregroundStyle(Theme.ink.opacity(0.62)).monospacedDigit()
 				} else if let note = item.note {
-					Text(note).font(.rounded(13)).foregroundStyle(Theme.ink.opacity(0.62))
+					Text(note).font(.rounded(13)).foregroundStyle(Theme.ink.opacity(0.62)).lineLimit(1).minimumScaleFactor(0.7)
 				}
 			}
 			Spacer(minLength: 0)
