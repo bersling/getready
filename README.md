@@ -71,6 +71,10 @@ items. Nothing gets squeezed to fit.
 - A checklist on the side shows today's items with their minutes. Tap any
   item to tick it off (or untick it), in any order. The big timer always shows
   the first item that isn't ticked yet.
+- **On phones** the screen is for the kid: the routine as big emoji tiles
+  (two rows from 7 items), a big ring and **Fertig**. The parents' list and
+  **Neu starten** are in a drawer behind the **👪 Eltern** button, which shows
+  how many to-dos are still open.
 - **Drag and drop** an item to reorder the routine (mouse or finger). A plain
   tap still ticks. The new order is saved into the settings.
 - A second, smaller **Eltern** checklist holds untimed to-dos. They count:
