@@ -8,9 +8,9 @@ Store metadata and submission get scripted over the App Store Connect API, as
 in Toddler Games (`~/IT-Projects/toddler-games`).
 
 Written 2026-12-11. Status (2026-12-12): **Phase 1 done**, **Phase 2 done**
-(the iOS app is built and installed on our iPhone), **Phase 3 almost done**:
-everything is in App Store Connect; waiting for App Privacy (set by hand),
-then submit. Work through the phases in order; each one ships on its own. The README documents
+(the iOS app is built and installed on our iPhone), **Phase 3 done**:
+version 1.0 (build 3) submitted for review on 2026-12-14, goes live once
+approved. Work through the phases in order; each one ships on its own. The README documents
 both apps as they are; this file holds the decisions and what's left to do.
 
 ## Decisions already made
@@ -159,7 +159,7 @@ How it turned out, beyond the original plan:
 A whole real morning with the app hasn't happened yet; the user decided to
 submit anyway (2026-12-12).
 
-## Phase 3: App Store — almost done
+## Phase 3: App Store — submitted
 
 Built 2026-12-12; the README ("App Store") documents the scripts and how to
 release a new version. App record: **GetReady!**, app id `6846095511`, bundle
@@ -192,7 +192,7 @@ Done:
    (build 2 never got uploaded: `Info.plist` had the build number baked in).
 5. `ios/scripts/`: `asc-metadata.mjs` (texts, URLs, category Lifestyle, age
    4+, free, Switzerland, review contact and notes), `asc-screenshots.mjs`,
-   `asc-submit.mjs`; all applied except the submit.
+   `asc-submit.mjs`; all applied.
 6. Screenshots: `AppStoreShots` UI test via `ios/shots.sh`, iPhone 17 Pro Max
    and iPad Pro 13" (M5), 5 each: timer, late, rain + parents, sticker, the
    kid's list in the wizard. The wizard now hides the status bar like the
@@ -203,9 +203,10 @@ Done:
 
 Left:
 
-- **App Privacy** in App Store Connect: "Data Not Collected", then Publish.
-  Not in the API; the user does it.
-- Then `node ios/scripts/asc-submit.mjs --version 1.0 --build 3 --apply`.
+- App Privacy ("Data Not Collected") was published by hand on 2026-12-14
+  (not in the API); then 1.0 / build 3 was submitted: Waiting for Review.
+- If Apple rejects it: read the reason in App Store Connect, fix, upload a
+  new build with `ios/release.sh`, submit that build number.
 - After approval: install from the App Store over the dev build and check
   the settings survive (same bundle ID; if not, run the wizard again).
 
