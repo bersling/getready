@@ -9,8 +9,9 @@ in Toddler Games (`~/IT-Projects/toddler-games`).
 
 Written 2026-12-11. Status (2026-12-12): **Phase 1 done**, **Phase 2 done**
 (the iOS app is built and installed on our iPhone), **Phase 3 done**:
-version 1.0 (build 3) submitted on 2026-12-14; on 2026-12-15 App Review
-asked for more information (2.1), see "Left" in Phase 3. Work through the phases in order; each one ships on its own. The README documents
+version 1.0 (build 3) submitted on 2026-12-14; App Review asked for more
+information (2.1) on 2026-12-15, answered and resubmitted the same day:
+Waiting for Review. Work through the phases in order; each one ships on its own. The README documents
 both apps as they are; this file holds the decisions and what's left to do.
 
 ## Decisions already made
@@ -210,8 +211,12 @@ Left:
   purpose, setup, external services, regions, third-party material and
   in-app purchases. The answers are the review notes in
   `ios/scripts/asc-metadata.mjs` (already written to App Store Connect).
-  To do by hand: record the iPhone, reply in App Store Connect with the
-  same text and the video, then "Resubmit to App Review". No new build.
+  Done the same day: replied with the text and a 1-minute iPhone recording
+  (re-encoded to 720 px, under the 10 MB browser upload limit), answered
+  the new age-rating questions (dating, location sharing; now in the
+  script), then "Update Review" on the version page, which enables
+  "Resubmit to App Review" on the submission page. Waiting for Review again,
+  same build 3.
 - If Apple rejects it: read the reason in App Store Connect, fix, upload a
   new build with `ios/release.sh`, submit that build number.
 - After approval: install from the App Store over the dev build and check

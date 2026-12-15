@@ -86,8 +86,8 @@ const AGE_LEVELS = [
 	'violenceCartoonOrFantasy', 'violenceRealistic', 'violenceRealisticProlongedGraphicOrSadistic',
 ];
 const AGE_FLAGS = [
-	'advertising', 'ageAssurance', 'gambling', 'healthOrWellnessTopics', 'lootBox', 'messagingAndChat',
-	'parentalControls', 'socialMedia', 'unrestrictedWebAccess', 'userGeneratedContent',
+	'advertising', 'ageAssurance', 'datingAndRelationships', 'gambling', 'healthOrWellnessTopics', 'lootBox', 'messagingAndChat',
+	'parentalControls', 'sharedLocation', 'socialMedia', 'unrestrictedWebAccess', 'userGeneratedContent',
 ];
 
 const MAX = { name: 30, subtitle: 30, description: 4000, keywords: 100 };
