@@ -9,8 +9,8 @@ in Toddler Games (`~/IT-Projects/toddler-games`).
 
 Written 2026-12-11. Status (2026-12-12): **Phase 1 done**, **Phase 2 done**
 (the iOS app is built and installed on our iPhone), **Phase 3 done**:
-version 1.0 (build 3) submitted for review on 2026-12-14, goes live once
-approved. Work through the phases in order; each one ships on its own. The README documents
+version 1.0 (build 3) submitted on 2026-12-14; on 2026-12-15 App Review
+asked for more information (2.1), see "Left" in Phase 3. Work through the phases in order; each one ships on its own. The README documents
 both apps as they are; this file holds the decisions and what's left to do.
 
 ## Decisions already made
@@ -204,7 +204,14 @@ Done:
 Left:
 
 - App Privacy ("Data Not Collected") was published by hand on 2026-12-14
-  (not in the API); then 1.0 / build 3 was submitted: Waiting for Review.
+  (not in the API); then 1.0 / build 3 was submitted.
+- 2026-12-15: rejected with "2.1 Information Needed": Apple wants a screen
+  recording from a physical device (starting at app launch) and answers on
+  purpose, setup, external services, regions, third-party material and
+  in-app purchases. The answers are the review notes in
+  `ios/scripts/asc-metadata.mjs` (already written to App Store Connect).
+  To do by hand: record the iPhone, reply in App Store Connect with the
+  same text and the video, then "Resubmit to App Review". No new build.
 - If Apple rejects it: read the reason in App Store Connect, fix, upload a
   new build with `ios/release.sh`, submit that build number.
 - After approval: install from the App Store over the dev build and check

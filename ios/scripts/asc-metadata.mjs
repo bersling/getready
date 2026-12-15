@@ -47,15 +47,36 @@ const TERRITORIES = ['CHE'];
 // The weather (Open-Meteo, CC BY 4.0) and the postcodes (swisstopo) come from others.
 const CONTENT_RIGHTS = 'USES_THIRD_PARTY_CONTENT';
 
-const REVIEW_NOTES = `No account or login.
+// Answers App Review's "Information Needed" questions (1.0 rejection, 2026-12-15), so a
+// later review finds them here too. Max 4000 characters.
+const REVIEW_NOTES = `No account, no login, no purchases, no ads.
 
-GetReady! is a morning routine timer for kids. The parents set when they have to leave and what the kid does in the morning; the timer counts back from the leave time, one task at a time.
+1. SCREEN RECORDING
+Attached to our reply in App Store Connect (iPhone, latest iOS).
 
-To try it at any time of day: tap "los um 07:30" at the top left and set today's leave time to about 30 minutes from now. The timer starts right away. (Outside the morning the screen shows "Bis morgen!" or when the next morning starts.)
+2. PURPOSE AND AUDIENCE
+GetReady! is a morning routine timer for families with young kids (kindergarten and primary school) in Switzerland. Getting small kids out of the door on time is a daily struggle: they can't read the clock, dawdle, and parents end up nagging. The app shows the kid only the next task (a big picture, a clock running down and a green "Fertig" button) and counts back from the time the family has to leave. Finished early: the saved minutes go to the next task. Late: the next tasks get shorter, so the family still leaves on time. At the end the kid gets a sticker. Parents have their own checklist (e.g. pack a snack, fill the water bottle).
 
-Settings: press and HOLD the gear button (top right) for 2 seconds. This is on purpose, so kids don't open them by accident; a short tap only shows a hint.
+3. HOW TO USE IT
+- First launch: a short setup (5 steps) asks for an optional Swiss postcode (tap "Überspringen" to skip), the leave time, the kid's tasks with minutes, and the parents' tasks.
+- The timer runs in the morning before the leave time. To try it at any time of day: tap "los um 07:30" at the top left and set today's leave time to about 30 minutes from now. The timer starts right away. Outside the morning the screen shows "Bis morgen!" or when the next morning starts.
+- Tap "Fertig" when a task is done. When a task's time runs out, the screen turns red and beeps.
+- Settings: press and HOLD the gear button (top right) for 2 seconds. This is on purpose, so kids don't open them by accident; a short tap only shows a hint. "Assistent neu starten" in the settings runs the first-launch setup again.
+- No login and no sample files needed.
 
-Weather is optional: with a Swiss postcode (e.g. 8001) the app gets the forecast from Open-Meteo; rain adds "Regensachen" to the parents' list.`;
+4. EXTERNAL SERVICES
+- Open-Meteo (api.open-meteo.com): weather forecast, only if a postcode is set. The app sends the postcode's coordinates rounded to about 1 km, nothing else. Rain adds "Regensachen" (rain gear) to the parents' list.
+- The Swiss postcode list (swisstopo) is built into the app; looking up a postcode needs no network.
+- No authentication, payment, analytics, advertising or AI services. Without a postcode the app never goes online.
+
+5. REGIONAL DIFFERENCES
+Available in Switzerland only. The app is in German and the postcode lookup knows Swiss postcodes only. Apart from that it works the same everywhere; without a postcode it simply shows no weather.
+
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+Not a regulated industry. Third-party data: weather from Open-Meteo under CC BY 4.0, used within its free terms for non-commercial apps (free app, no ads, no subscriptions); postcodes © swisstopo, Swiss open government data. Both are credited in the settings and in the App Store description.
+
+7. IN-APP PURCHASE
+None. The app is free and has no in-app purchases.`;
 
 // Age rating 4+: nothing of the kind in the app.
 const AGE_LEVELS = [
