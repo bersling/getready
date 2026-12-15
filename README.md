@@ -239,6 +239,7 @@ ios/ship.sh <udid>     # another paired device
 `ios/project.yml` and not committed. Install goes through `pymobiledevice3`
 (see `~/IT-Projects/babymonitor/README.md` for pairing a new device). The icon
 and launch sun are drawn by `ios/make-icon.swift` (`cd ios && swift make-icon.swift`).
+The web app draws the same sun as an inline SVG (`#sun` in `index.html`).
 
 Practice runs and screenshots use launch arguments instead of `?at=`:
 

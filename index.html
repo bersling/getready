@@ -668,9 +668,6 @@
   .setup h1 { font-size: clamp(28px, 6vw, 40px); font-weight: 700; line-height: 1.1; margin: 12px 0 8px; }
   .setup .lead { font-size: clamp(17px, 2.6vw, 20px); line-height: 1.35; color: var(--ink-soft); margin: 0 0 20px; }
   .setup .lead.small, .sheet .lead.small { font-size: 16px; margin: 0 0 12px; color: var(--ink-soft); }
-  .setup-body { flex: 1; }
-  .setup-body:has(> .hello) { display: grid; place-items: center; }
-  .hello { font-size: clamp(110px, 36vw, 180px); line-height: 1.2; text-align: center; }
   .setup-nav {
     position: sticky;
     bottom: 0;
@@ -683,6 +680,54 @@
     background: linear-gradient(to top, var(--paper) 70%, rgba(230, 244, 255, 0));
   }
   .grow { flex: 1; }
+
+  /* The wizard is one centred group (picture, title, field, buttons) that grows with the
+     window. Phones keep the buttons at the bottom edge, under the thumb. */
+  .setup-top.steps { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .setup-top.steps .dots { grid-column: 2; }
+  .setup-top.steps .ghost { justify-self: end; }
+  .wiz { flex: 1; display: flex; flex-direction: column; }
+  .wiz-content { flex: 1; }
+  .wiz h1 { text-align: center; text-wrap: balance; margin: 12px 0 20px; }
+  .wiz .ed-sum { text-align: center; margin-left: 0; }
+  .wiz.hero .wiz-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .wiz.hero h1 { font-size: clamp(34px, min(10.5vw, 7vh), 64px); margin: clamp(12px, 3vh, 32px) 0; }
+  .wiz-icon { font-size: clamp(64px, min(28vw, 15vh), 140px); line-height: 1.1; }
+  .sun { display: block; width: clamp(120px, min(64vw, 34vh), 380px); aspect-ratio: 1; margin: 0 auto; }
+  .wiz.hero .field { justify-content: center; }
+  .wiz.hero .field .big-emo { display: none; }
+  .wiz.hero .field:last-child { margin-bottom: clamp(12px, 3vh, 36px); }
+  .wiz.hero .field > input, .wiz.hero .tbox {
+    width: 5em;
+    font-size: clamp(34px, min(11vw, 6vh), 56px);
+    text-align: center;
+    border-radius: 20px;
+  }
+  .wiz.hero .status { font-size: clamp(18px, 2.4vh, 24px); }
+  .wiz.hero .btn { font-size: clamp(20px, 2.6vh, 26px); padding: .75em 1.6em; }
+  @media (max-width: 599px) {
+    .wiz.hero .grow { display: none; }
+    .wiz.hero .btn { flex: 1; padding-inline: 12px; }
+    .wiz:not(.hero) .setup-nav { gap: 6px; }
+    .wiz:not(.hero) .setup-nav .btn { padding-inline: 20px; }
+  }
+  @media (max-width: 374px) {
+    .wiz:not(.hero) .setup-nav .btn { font-size: 17px; padding-inline: 14px; }
+    .wiz:not(.hero) .setup-nav .ghost { padding-inline: 4px; }
+  }
+  @media (min-width: 600px) {
+    .wiz { flex: none; margin: auto 0; padding-bottom: 4vh; }
+    .wiz.hero .setup-nav { position: static; justify-content: center; gap: 16px; padding-block: clamp(8px, 2vh, 24px); }
+    .wiz.hero .grow { display: none; }
+  }
+  @media (max-height: 480px) { .wiz-icon:not(:has(.sun)) { display: none; } }
+
   .btn {
     border: 0;
     border-radius: 999px;
@@ -947,6 +992,20 @@
 </head>
 <body data-phase="early">
 
+<!-- the app icon's sun, same numbers as ios/make-icon.swift -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><radialGradient id="sunDisc" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1.05" fx="-.35" fy="-.4">
+    <stop stop-color="#FFE45C"/><stop offset="1" stop-color="#FFB52E"/>
+  </radialGradient></defs>
+  <symbol id="sun" viewBox="-1.66 -1.66 3.32 3.32">
+    <path d="M1.178 -0.316L1.497 -0.401M0.863 -0.863L1.025 -1.025M0.316 -1.178L0.401 -1.497M-0.316 -1.178L-0.375 -1.401M-0.863 -0.863L-1.096 -1.096M-1.178 -0.316L-1.401 -0.375M-1.178 0.316L-1.497 0.401M-0.863 0.863L-1.025 1.025M-0.316 1.178L-0.401 1.497M0.316 1.178L0.375 1.401M0.863 0.863L1.096 1.096M1.178 0.316L1.401 0.375" stroke="#FFB020" stroke-width=".2" stroke-linecap="round"/>
+    <circle r="1" fill="url(#sunDisc)"/>
+    <g fill="#6B3A00"><ellipse cx="-.36" cy="-.22" rx=".09" ry=".12"/><ellipse cx=".36" cy="-.22" rx=".09" ry=".12"/></g>
+    <g fill="#FF7A59" fill-opacity=".45"><ellipse cx="-.58" cy=".13" rx=".15" ry=".09"/><ellipse cx=".58" cy=".13" rx=".15" ry=".09"/></g>
+    <path d="M-.321 .224A.38 .38 0 0 0 .321 .224" fill="none" stroke="#6B3A00" stroke-width=".09" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
 <div class="app" id="app">
   <header>
     <div class="clock" id="clock">--:--</div>
@@ -997,7 +1056,7 @@
 
 <div class="overlay" id="start">
   <div>
-    <div class="big">🌞</div>
+    <svg class="sun" aria-hidden="true"><use href="#sun"/></svg>
     <h1>Guten Morgen!</h1>
     <p>Tippe irgendwo, um loszulegen</p>
   </div>
@@ -1857,19 +1916,23 @@ function saveSetup() {
   if (moved) loadWeather();
 }
 
+// Steps with an icon are the short ones: shown big and centred.
 const STEPS = [
   {
     title: "Willkommen bei GetReady!",
-    body: c => c.append(h("div", { class: "hello", "aria-hidden": "true" }, "🌞")),
+    icon: "sun",
+    body: () => {},
     next: () => "Los geht's",
   },
   {
     title: "Postleitzahl",
+    icon: "📍",
     body: (c, d, changed) => placeField(c, d, changed),
     next: d => d.lat != null ? "Weiter" : "Überspringen",
   },
   {
     title: "Wann müsst ihr los?",
+    icon: "🏫",
     body: (c, d, changed) => leaveField(c, d, changed),
   },
   {
@@ -1895,20 +1958,21 @@ function renderWizard() {
     next.textContent = st.next ? st.next(d) : "Weiter";
     next.disabled = st.ok ? !st.ok(d) : false;
   };
-  const stepBody = h("div", { class: "setup-body" });
+  const stepBody = h("div");
+  const icon = st.icon && h("div", { class: "wiz-icon", "aria-hidden": "true" }, st.icon === "sun" ? "" : st.icon);
+  if (st.icon === "sun") icon.innerHTML = '<svg class="sun"><use href="#sun"/></svg>';
   el.setup.replaceChildren(h("div", { class: "setup-inner" },
-    h("div", { class: "setup-top" },
+    h("div", { class: "setup-top steps" },
       h("div", { class: "dots", role: "img", "aria-label": `Schritt ${setup.step + 1} von ${STEPS.length}` },
         STEPS.map((_, i) => h("i", { class: i <= setup.step ? "on" : null }))),
       setup.canClose && h("button", { type: "button", class: "ghost", onclick: closeSetup }, "Abbrechen")),
-    h("h1", {}, st.title),
-    st.lead && h("p", { class: "lead" }, st.lead),
-    stepBody,
-    h("div", { class: "setup-nav" },
-      setup.step > 0 && h("button", { type: "button", class: "btn soft", onclick: () => { setup.step--; renderSetup(); } }, "Zurück"),
-      h("span", { class: "grow" }),
-      st.skip && h("button", { type: "button", class: "ghost", onclick: () => { st.skip(d); saveSetup(); } }, "Überspringen"),
-      next)));
+    h("div", { class: st.icon ? "wiz hero" : "wiz" },
+      h("div", { class: "wiz-content" }, icon, h("h1", {}, st.title), stepBody),
+      h("div", { class: "setup-nav" },
+        setup.step > 0 && h("button", { type: "button", class: "btn soft", onclick: () => { setup.step--; renderSetup(); } }, "Zurück"),
+        h("span", { class: "grow" }),
+        st.skip && h("button", { type: "button", class: "ghost", onclick: () => { st.skip(d); saveSetup(); } }, "Überspringen"),
+        next))));
   changed();
   st.body(stepBody, d, changed);
 }
