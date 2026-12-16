@@ -6,7 +6,8 @@ and a big green **Fertig** button. All on-screen text is German.
 
 Each family sets up its own routine on the device: where they live (for the
 weather), when they have to leave, and what the kid and the parents do in the
-morning. Live at <https://bersling.github.io/getready/>.
+morning. Web: <https://bersling.github.io/getready/>. iPhone and iPad (Swiss
+App Store): <https://apps.apple.com/ch/app/getready/id6846095511>.
 
 There are two apps: the **web app** (`index.html`, GitHub Pages) and a
 separate **native iOS app** in SwiftUI (`ios/`, see [iOS app](#ios-app)). The

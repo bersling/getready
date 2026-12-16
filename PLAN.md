@@ -10,8 +10,9 @@ in Toddler Games (`~/IT-Projects/toddler-games`).
 Written 2026-12-11. Status (2026-12-12): **Phase 1 done**, **Phase 2 done**
 (the iOS app is built and installed on our iPhone), **Phase 3 done**:
 version 1.0 (build 3) submitted on 2026-12-14; App Review asked for more
-information (2.1) on 2026-12-15, answered and resubmitted the same day:
-Waiting for Review. Work through the phases in order; each one ships on its own. The README documents
+information (2.1) on 2026-12-15, answered and resubmitted the same day,
+approved and **in the Swiss App Store since 2026-12-16**:
+https://apps.apple.com/ch/app/getready/id6846095511. Work through the phases in order; each one ships on its own. The README documents
 both apps as they are; this file holds the decisions and what's left to do.
 
 ## Decisions already made
@@ -160,7 +161,7 @@ How it turned out, beyond the original plan:
 A whole real morning with the app hasn't happened yet; the user decided to
 submit anyway (2026-12-12).
 
-## Phase 3: App Store — submitted
+## Phase 3: App Store — live
 
 Built 2026-12-12; the README ("App Store") documents the scripts and how to
 release a new version. App record: **GetReady!**, app id `6846095511`, bundle
@@ -215,11 +216,9 @@ Left:
   (re-encoded to 720 px, under the 10 MB browser upload limit), answered
   the new age-rating questions (dating, location sharing; now in the
   script), then "Update Review" on the version page, which enables
-  "Resubmit to App Review" on the submission page. Waiting for Review again,
-  same build 3.
-- If Apple rejects it: read the reason in App Store Connect, fix, upload a
-  new build with `ios/release.sh`, submit that build number.
-- After approval: install from the App Store over the dev build and check
+  "Resubmit to App Review" on the submission page. Approved with the
+  same build 3, live since 2026-12-16.
+- Still to do: install from the App Store over the dev build and check
   the settings survive (same bundle ID; if not, run the wizard again).
 
 Android: later, as its own native app (Kotlin, Jetpack Compose). Not in scope now.
