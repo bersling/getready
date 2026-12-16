@@ -74,8 +74,8 @@ One `localStorage` key, `getready:settings`, versioned:
 3. **Was macht dein Kind am Morgen?** A list editor:
    - a catalog of common items, **5 preselected** (suggestion: Frühstücken,
      Anziehen, Zähne putzen, Jacke anziehen, Schuhe anziehen),
-   - tick items on or off, drag to reorder, tap to rename, change the minutes,
-     set weekdays,
+   - add suggestions with +, delete with the bin (and undo), drag to reorder,
+     tap to rename, change the minutes, set weekdays,
    - add your own item with a name and an emoji (curated emoji grid plus a
      text field for any emoji from the keyboard),
    - shows live: "Start um 06:55 · los um 07:30".

@@ -401,6 +401,20 @@
     box-shadow: 0 6px 20px rgba(30, 35, 64, .25);
   }
   .toast[hidden] { display: none; }
+  .toast.action { display: flex; align-items: center; gap: 4px; width: max-content; padding: 4px 6px 4px 18px; text-align: left; }
+  .toast.action[hidden] { display: none; }
+  .toast button {
+    flex: none;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: #9DBBFF;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .toast button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 
   /* short landscape screens (phones on their side): smaller lists and button, bigger ring */
   @media (min-width: 600px) and (max-height: 520px) {
@@ -794,11 +808,11 @@
   .ed-list li { position: relative; }
   .ed-card {
     display: grid;
-    grid-template-columns: 30px 34px 40px minmax(0, 1fr);
+    grid-template-columns: 30px 40px minmax(0, 1fr) 40px;
     align-items: center;
     column-gap: 8px;
     row-gap: 4px;
-    padding: 8px 12px 8px 4px;
+    padding: 8px 4px;
     border-radius: 16px;
     background: var(--card);
   }
@@ -813,17 +827,20 @@
     cursor: grab;
     touch-action: none;
   }
-  .ed-check, .sugg .box {
-    width: 32px; height: 32px;
+  .ed-del {
+    width: 40px; height: 40px;
     padding: 0;
-    border-radius: 50%;
+    border: 0;
+    border-radius: 10px;
     display: grid;
     place-items: center;
-    font: inherit;
-    font-size: 18px;
-    font-weight: 700;
+    background: none;
+    color: var(--ink-soft);
+    cursor: pointer;
   }
-  .ed-check { border: 0; background: var(--go); color: var(--go-ink); cursor: pointer; }
+  .ed-del svg { width: 22px; height: 22px; }
+  .ed-del:active { background: rgba(200, 40, 40, .12); color: #C22B2B; }
+  @media (hover: hover) { .ed-del:hover { background: rgba(200, 40, 40, .12); color: #C22B2B; } }
   .ed-emo {
     width: 40px; height: 40px;
     padding: 0;
@@ -916,7 +933,7 @@
     font-size: 16px;
     cursor: pointer;
   }
-  .sugg .box { width: 26px; height: 26px; border: 3px solid var(--ring-track); }
+  .sugg .plus { flex: none; width: 26px; height: 26px; }
   .sugg .emo-s { font-size: 22px; line-height: 1; }
   .sugg .time { margin-left: auto; font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
   .ed-own { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 8px; border-radius: 16px; background: var(--card); }
@@ -992,11 +1009,17 @@
 </head>
 <body data-phase="early">
 
-<!-- the app icon's sun, same numbers as ios/make-icon.swift -->
+<!-- drawn icons; #sun is the app icon's sun, same numbers as ios/make-icon.swift -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs><radialGradient id="sunDisc" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1.05" fx="-.35" fy="-.4">
     <stop stop-color="#FFE45C"/><stop offset="1" stop-color="#FFB52E"/>
   </radialGradient></defs>
+  <symbol id="trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/>
+  </symbol>
+  <symbol id="plus" viewBox="0 0 26 26">
+    <circle cx="13" cy="13" r="13" fill="var(--go)"/><path d="M13 7.5v11M7.5 13h11" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
   <symbol id="sun" viewBox="-1.66 -1.66 3.32 3.32">
     <path d="M1.178 -0.316L1.497 -0.401M0.863 -0.863L1.025 -1.025M0.316 -1.178L0.401 -1.497M-0.316 -1.178L-0.375 -1.401M-0.863 -0.863L-1.096 -1.096M-1.178 -0.316L-1.401 -0.375M-1.178 0.316L-1.497 0.401M-0.863 0.863L-1.025 1.025M-0.316 1.178L-0.401 1.497M0.316 1.178L0.375 1.401M0.863 0.863L1.096 1.096M1.178 0.316L1.401 0.375" stroke="#FFB020" stroke-width=".2" stroke-linecap="round"/>
     <circle r="1" fill="url(#sunDisc)"/>
@@ -1362,12 +1385,29 @@ function h(tag, props, ...kids) {
   e.append(...kids.flat(Infinity).filter(x => x != null && x !== false));
   return e;
 }
+// one of the <symbol>s at the top of the page
+function svg(id, cls) {
+  const t = document.createElement("template");
+  t.innerHTML = `<svg${cls ? ` class="${cls}"` : ""} aria-hidden="true"><use href="#${id}"/></svg>`;
+  return t.content.firstChild;
+}
 let toastTimer = 0;
-function toast(msg) {
-  el.toast.textContent = msg;
+// never on top of Zurück / Weiter: above them, or below when there's room
+function placeToast() {
+  const nav = el.setup.querySelector(".setup-nav")?.getBoundingClientRect();
+  el.toast.style.bottom = nav && innerHeight - nav.bottom < 90 ? `${innerHeight - nav.top + 4}px` : "";
+}
+el.setup.addEventListener("scroll", placeToast);
+const hideToast = () => { clearTimeout(toastTimer); el.toast.hidden = true; };
+function toast(msg, action, onAction) {
+  el.toast.replaceChildren(...(action
+    ? [h("span", {}, msg), h("button", { type: "button", onclick: () => { hideToast(); onAction(); } }, action)]
+    : [msg]));
+  el.toast.classList.toggle("action", !!action);
   el.toast.hidden = false;
+  placeToast();
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2500);
+  toastTimer = setTimeout(hideToast, action ? 7000 : 2500);
 }
 
 function buildList(listEl, items, onToggle) {
@@ -1893,12 +1933,14 @@ function openWizard(draft, canClose) {
   renderSetup();
 }
 function renderSetup() {
+  hideToast();   // a "Rückgängig" belongs to the list that was showing
   el.setup.hidden = false;
   (setup.mode === "wizard" ? renderWizard : renderSettings)();
   el.setup.scrollTop = 0;
 }
 function closeSetup() {
   document.querySelector(".sheet")?.remove();
+  hideToast();
   el.setup.hidden = true;
   el.setup.replaceChildren();
   setup = null;
@@ -2089,26 +2131,25 @@ function firstGrapheme(s) {
 }
 
 // The list editor, for the kid's list (with minutes) and the parents' list:
-// tick suggestions on or off, drag to reorder, rename, change minutes and
-// weekdays, add own items.
+// add suggestions, delete (with undo), drag to reorder, rename, change minutes
+// and weekdays, add own items.
 function listEditor(c, d, kind, onChange = () => {}) {
   const timed = kind === "kids";
   const catalog = timed ? KID_CATALOG : PARENT_CATALOG;
-  const spare = [];          // own items taken off the list: offered again below
   const open = new Set();    // rows with the weekday buttons showing
   const own = { emoji: "⭐", name: "" };
   const changed = () => { refreshSums(); onChange(); };
 
-  const add = t => {
-    if (spare.includes(t)) { spare.splice(spare.indexOf(t), 1); d[kind].push(t); }
-    else d[kind].push({ ...t });
-    render();
-  };
+  const add = t => { d[kind].push({ ...t }); render(); };
   const remove = t => {
-    d[kind] = d[kind].filter(x => x !== t);
-    if (!catalog.some(x => x.id === t.id)) spare.push(t);
-    open.delete(t.id);
+    const at = d[kind].indexOf(t);
+    d[kind].splice(at, 1);
     render();
+    toast(`${t.name} gelöscht`, "Rückgängig", () => {
+      d[kind] = d[kind].filter(x => x.id !== t.id);   // added again from the suggestions meanwhile
+      d[kind].splice(at, 0, t);
+      render();
+    });
   };
   function stepper(t) {
     const input = h("input", { type: "number", inputmode: "numeric", min: "1", max: "90", "aria-label": "Minuten", value: String(t.min) });
@@ -2142,10 +2183,10 @@ function listEditor(c, d, kind, onChange = () => {}) {
     const grip = h("span", { class: "ed-grip", title: "Ziehen zum Verschieben", "aria-hidden": "true" }, "⠿");
     const card = h("div", { class: "ed-card" },
       grip,
-      h("button", { type: "button", class: "ed-check", title: "Von der Liste nehmen", "aria-label": "Von der Liste nehmen", onclick: () => remove(t) }, "✓"),
       h("button", { type: "button", class: "ed-emo", title: "Emoji ändern", "aria-label": "Emoji ändern",
         onclick: () => pickEmoji(t.emoji, em => { t.emoji = em; render(); }) }, t.emoji),
       name,
+      h("button", { type: "button", class: "ed-del", title: "Löschen", "aria-label": `${t.name} löschen`, onclick: () => remove(t) }, svg("trash")),
       h("div", { class: "ed-more" },
         timed && stepper(t),
         h("button", { type: "button", class: open.has(t.id) ? "pill on" : "pill", "aria-expanded": String(open.has(t.id)),
@@ -2177,7 +2218,7 @@ function listEditor(c, d, kind, onChange = () => {}) {
   }
   function render() {
     const has = new Set(d[kind].map(t => t.id));
-    const offer = catalog.filter(t => !has.has(t.id)).concat(spare);
+    const offer = catalog.filter(t => !has.has(t.id));
     const list = h("ol", { class: "ed-list" });
     list.append(...d[kind].map(t => row(t, list)));
     c.replaceChildren(...[
@@ -2186,7 +2227,7 @@ function listEditor(c, d, kind, onChange = () => {}) {
       offer.length > 0 && h("h3", { class: "ed-h" }, "Vorschläge"),
       offer.length > 0 && h("div", { class: "ed-suggest" }, offer.map(t =>
         h("button", { type: "button", class: "sugg", onclick: () => add(t) },
-          h("span", { class: "box", "aria-hidden": "true" }),
+          svg("plus", "plus"),
           h("span", { class: "emo-s", "aria-hidden": "true" }, t.emoji),
           t.name,
           timed && h("span", { class: "time" }, `${t.min} min`)))),

@@ -31,9 +31,11 @@ A device without settings opens a short wizard (under a minute):
 3. **Wann müsst ihr los?** The leave time (default 07:30).
 4. **Was macht dein Kind am Morgen?** The kid's list, with 5 items preselected
    (Frühstücken, Anziehen, Zähne putzen, Jacke anziehen, Schuhe anziehen) and
-   more suggestions below. Tick items on or off, drag them by the grip ⠿,
-   tap a name to rename it, change the minutes, set the weekdays (📅), tap
-   the emoji to change it, or add your own item. The top line shows the
+   more suggestions below. Add one with **+**, delete one with the bin on the
+   right (**Rückgängig** shows for 7 seconds; a deleted suggestion is offered
+   again below, an own item is gone), drag them by the grip ⠿, tap a name to
+   rename it, change the minutes, set the weekdays (📅), tap the emoji to
+   change it, or add your own item. The top line shows the
    result live: `Start um 06:56 · los um 07:30 · 34 min`.
 5. **Und die Eltern?** The same editor without minutes; Znüni vorbereiten and
    Wasserflasche füllen preselected. **Überspringen** means no parents' list.
@@ -217,7 +219,8 @@ What's different from the web app, because it's native:
 - Hold a tile (or a row on the side) to lift it and drag it onto another one to
   reorder. Taps tick, with a haptic.
 - Lists in the wizard and settings: tap a row to edit it (emoji, name,
-  minutes, weekdays), swipe to remove, **Bearbeiten** to reorder. Suggestions
+  minutes, weekdays), swipe to remove (an own item is still offered below
+  until the list closes), **Bearbeiten** to reorder. Suggestions
   and "Eigene Sache" below. An own emoji: the field opens on the emoji
   keyboard and holds one emoji (a new one replaces it, letters are ignored).
 - Data: the same keys and JSON as the web app, in `UserDefaults`
